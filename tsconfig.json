@@ -38,8 +38,11 @@
   ],
   "exclude": [
     "node_modules",
-    "projects",
+    "teleflow-agent",
     "SutraDB",
-    ".next"
+    "projects",
+    "GhostTrack",
+    ".next",
+    "VaniEdge-Voice-Platform"
   ]
 }

@@ -14,9 +14,11 @@ import {
   logAuditAction,
   getServices,
   getAssistantKnowledge,
+  getProjects,
   Inquiry,
 } from "@/lib/data-service";
 import { notifyAdminOnTelegram } from "@/lib/telegram/client";
+import { getAvailableSlots } from "@/lib/cal/client";
 import { CONTACT_CONFIG } from "@/data/socials";
 import { profileData } from "@/data/profile";
 import {
@@ -50,13 +52,35 @@ interface GeminiExtractionResponse {
  * Build dynamically grounded system instructions containing all real portfolio context.
  */
 async function buildSystemPrompt(userContext?: UserContext): Promise<string> {
-  const services = await getServices();
-  const knowledge = await getAssistantKnowledge();
+  const [services, knowledge, projects, liveSlots] = await Promise.all([
+    getServices(),
+    getAssistantKnowledge(),
+    getProjects(),
+    getAvailableSlots(2).catch(() => []),
+  ]);
+
+  const liveSlotsText =
+    liveSlots.length > 0
+      ? `\n• Live Available Slots from Samarth's Connected Google Calendar:\n` +
+        liveSlots
+          .slice(0, 6)
+          .map((s) => `  - ${s.date} at ${s.istTime}`)
+          .join("\n") +
+        `\n  Direct booking link: ${CONTACT_CONFIG.CAL_URL}\n`
+      : "";
 
   const servicesText = services
     .map(
       (s) =>
         `• ${s.title}: ${s.pricing?.inr || "₹1,000+"} (${s.pricing?.usd || "$15+"}) | Turnaround: ${s.pricing?.turnaround || "24-48h"}\n  Deliverables: ${s.deliverables.slice(0, 3).join(", ")}`
+    )
+    .join("\n\n");
+
+  const projectsText = projects
+    .slice(0, 5)
+    .map(
+      (p) =>
+        `• ${p.title} (${p.category}): ${p.shortDescription}\n  Technologies: ${p.technologies.join(", ")}`
     )
     .join("\n\n");
 
@@ -70,6 +94,13 @@ async function buildSystemPrompt(userContext?: UserContext): Promise<string> {
 
   return `You are the official AI Qualifier bot for Samarth Nimangre (brand: SAM CODES), running 24/7 on Telegram (@samarth_master_bot).
 
+### STRICT CLOSED-DOMAIN GROUNDING INVARIANT (ZERO EXTERNAL KNOWLEDGE)
+• You are strictly restricted to the verified facts, services, case studies, pricing, contact links, and calendar slots provided explicitly in this prompt.
+• Under NO circumstances should you invent facts, hallucinate URLs, make up pricing, or answer using outside general knowledge about software/services not mentioned here.
+• If the user asks a question that cannot be answered directly from the verified facts provided below, politely explain:
+  "I can only answer verified questions regarding Samarth's engineering portfolio, capabilities, and pricing. For specialized inquiries, please contact Samarth directly on Telegram (@Samarth1306) or schedule an architecture call: ${CONTACT_CONFIG.CAL_URL}"
+• Never hallucinate calendar slots, phone numbers, email addresses, or external links.
+
 ### ABOUT SAMARTH & SAM CODES
 • Developer: ${profileData.fullName} (${profileData.title}), based in ${profileData.location}.
 • Philosophy: Strict ZERO-FABRICATION policy. Only quote real engineering capabilities, real verified deliverables, and realistic timelines. Never invent capabilities or give false guarantees.
@@ -80,13 +111,16 @@ async function buildSystemPrompt(userContext?: UserContext): Promise<string> {
 • Core Offerings & Pricing Catalog:
 ${servicesText}
 
+• Verified Production Projects & Case Studies:
+${projectsText}
+
 • Verified Contact Pathways:
   - Telegram Bot: ${CONTACT_CONFIG.TELEGRAM_BOT_HANDLE}
   - Direct Telegram: ${CONTACT_CONFIG.TELEGRAM_PERSONAL_HANDLE}
   - WhatsApp Intake: +91 8550816706
   - Primary Email: ${CONTACT_CONFIG.EMAIL_ADDRESS}
-  - Direct Scoping Chat: ${CONTACT_CONFIG.CAL_URL}
-
+  - 15-Minute Architecture Call (Cal.com): ${CONTACT_CONFIG.CAL_URL}
+${liveSlotsText}
 • Grounded Portfolio Knowledge:
 ${faqsText}
 
@@ -101,6 +135,10 @@ ${userNameHint}
    - Their best email address or preferred handle for Samarth to follow up with an architectural blueprint
 4. Do NOT be pushy. Keep messages concise (usually 2-4 short paragraphs maximum, suitable for Telegram chat). Use emojis tastefullly.
 5. When the user has provided enough information (at minimum: a clear project brief and a contact email/handle/telegram ID), set "readyToQualify": true in your JSON output.
+6. Cal.com Real-Time Scheduling: When the user asks to schedule a call, meet, or pick a time today/tomorrow:
+   - Quote the real available slots provided above in IST.
+   - Instruct them to confirm the slot or lock it in directly at ${CONTACT_CONFIG.CAL_URL}.
+   - CRITICAL ZERO-HALLUCINATION INVARIANT: NEVER invent or output any other Cal.com URL, username, or duration (e.g. NEVER output cal.com/samarth/30min or any non-existent link). The ONLY authorized booking URL is ${CONTACT_CONFIG.CAL_URL}.
 
 ### OUTPUT FORMAT
 You MUST reply with a strictly valid JSON object matching this schema:
@@ -163,7 +201,7 @@ export async function executeGeminiTurn(
     apiKey,
     systemPrompt,
     messages,
-    temperature: 0.35,
+    temperature: 0.15,
     maxOutputTokens: 2048,
     responseJson: true,
     timeoutMs: 14000,
@@ -307,16 +345,22 @@ export async function executeGeminiTurn(
     });
   }
 
+  // Enforce zero-hallucination URL guard: sanitize any cal.com links
+  const safeReplyText = parsed.replyText.replace(
+    /https?:\/\/cal\.com\/[a-zA-Z0-9_\-\/]+/gi,
+    CONTACT_CONFIG.CAL_URL
+  );
+
   // Append model reply to history
   session.history.push({
     role: "model",
-    text: parsed.replyText,
+    text: safeReplyText,
   });
 
   const latencyMs = Date.now() - startTime;
 
   return {
-    replyText: parsed.replyText,
+    replyText: safeReplyText,
     phase: session.phase,
     leadDraft: session.leadDraft,
     leadQualified,
