@@ -1,12 +1,11 @@
 import type { MetadataRoute } from "next";
-import { getProjects } from "@/lib/data-service";
+import { projectsData } from "@/data/projects";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://sam-codes.vercel.app";
-  const projects = await getProjects(false).catch(() => []);
 
-  const projectEntries: MetadataRoute.Sitemap = projects.map((p) => ({
-    url: `${baseUrl}#lab`,
+  const projectEntries: MetadataRoute.Sitemap = projectsData.map((p) => ({
+    url: `${baseUrl}/projects/${p.slug}`,
     lastModified: new Date(p.date || Date.now()),
     changeFrequency: "weekly",
     priority: 0.85,
@@ -20,34 +19,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 1.0,
     },
     {
-      url: `${baseUrl}/#lab`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/#capabilities`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/#services`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/#about`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.75,
-    },
-    {
-      url: `${baseUrl}/#contact`,
+      url: `${baseUrl}/contact`,
       lastModified: new Date(),
       changeFrequency: "monthly",
-      priority: 0.8,
+      priority: 0.9,
     },
     ...projectEntries,
   ];

@@ -24,51 +24,50 @@ export const profileData: ProfileData = {
   preferredName: "Sam",
   fullName: "Samarth Nimangre",
   age: 17,
-  title: "Systems & Automation Operator • Infrastructure Engineer • AI Developer",
+  title: "Systems & AI Engineer • SAM CODES & Sam-CodesAI",
   location: "Karnataka, India",
   identityTags: [
-    "Systems & Automation",
-    "Infrastructure & DB",
-    "AI Systems & Agents",
-    "Next.js 16 & React 19",
-    "Rapid Prototypes",
+    "Rust & PyO3",
+    "Hybrid Search",
+    "Autonomous Intake",
+    "Next.js & TypeScript",
+    "Supabase PostgreSQL",
   ],
-  heroHeadline: "Building thoughtful digital experiences that actually work.",
+  heroHeadline: "Samarth Nimangre — Systems & AI Engineer.",
   heroSubheadline:
-    "I'm Sam — a systems builder from Karnataka, India creating resilient automations, AI agents, cloud architectures, and web software that solve real operational problems.",
-  statementHeadline: "Why collaborate with Sam?",
+    "Building sub-millisecond search infrastructure and autonomous intake pipelines under SAM CODES & Sam-CodesAI.",
+  statementHeadline: "Systems built from first principles.",
   statementDescription:
-    "Focused engineering with direct communication. No agency overhead, no inflated retainers, and no layers of middle management — just clean craft and honest progress.",
+    "SAM CODES is the personal engineering practice of Samarth Nimangre, powering Sam-CodesAI for founders and technical teams.",
   aboutStory: [
-    "I'm Sam — a student and builder based in Karnataka, India. I'm deeply curious about what becomes possible when human creativity, AI, automation, and software engineering intersect.",
-    "Rather than treating AI as a buzzword or building for unnecessary complexity, I focus on understanding the core problem first. I use modern AI tools as a genuine force multiplier to compress build cycles, test ideas quickly, and ship clean, dependable software.",
-    "From automated workflows that eliminate repetitive busywork to custom AI assistants and responsive web applications, I care about honest craftsmanship, fast feedback loops, and building systems that are practical and intuitive.",
+    "I build software from the storage layer up—focusing on how memory layout, SIMD distance kernels, and deterministic state machines behave under load rather than stacking fragile abstractions.",
+    "SAM CODES is my personal engineering identity where I research and ship open infrastructure like SutraDB; Sam-CodesAI is the studio and agency arm through which teams hire me to deploy search systems, autonomous Telegram/CRM intake engines like TeleFlow, and production Next.js applications.",
   ],
-  availabilityStatus: "Open for interesting builds & collaborations",
+  availabilityStatus: "Available for Builds — Sam-CodesAI",
   whyWorkWithMe: [
     {
-      title: "AI as a Force Multiplier",
+      title: "First-Principles Systems",
       description:
-        "Modern AI tools are used to accelerate exploration and implementation without sacrificing code quality or architecture.",
+        "From Rust SIMD kernels and SWB1 WAL recovery to Postgres RLS policies, systems are designed for measurable performance and reliability.",
+      tag: "SYSTEMS",
+    },
+    {
+      title: "Deterministic Guardrails",
+      description:
+        "AI workflows pair structured schema extraction and grounded knowledge checks so production intake never hallucinates scope or pricing.",
+      tag: "RELIABILITY",
+    },
+    {
+      title: "Verified Benchmarks",
+      description:
+        "Every claimed number maps to reproducible test suites and stress runs—never placeholder metrics.",
+      tag: "PROOF",
+    },
+    {
+      title: "Direct Delivery",
+      description:
+        "You work directly with the engineer writing the code across architecture, implementation, and deployment.",
       tag: "VELOCITY",
-    },
-    {
-      title: "Problem-First Thinking",
-      description:
-        "Start with what actually needs to work in the real world, then choose the simplest, most dependable technology to solve it.",
-      tag: "CLARITY",
-    },
-    {
-      title: "Transparent Building",
-      description:
-        "Clear scope, visible milestone progress, honest communication, and absolutely zero fabricated claims or hidden surprises.",
-      tag: "HONESTY",
-    },
-    {
-      title: "Built to Evolve",
-      description:
-        "Systems are structured cleanly with modular code so the first working version can scale naturally as requirements grow.",
-      tag: "LONGEVITY",
     },
   ],
 };

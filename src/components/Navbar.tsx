@@ -1,170 +1,127 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Volume2, VolumeX, Sparkles, Menu, X } from "lucide-react";
-import { soundFx } from "@/utils/sound";
+import React, { useState } from "react";
+import Link from "next/link";
+import { Sun, Moon, Search, Menu, X, ArrowUpRight } from "lucide-react";
+import { useAskSam } from "@/components/AskSamContext";
+import { useTheme } from "@/components/ThemeProvider";
 
 const NAV_LINKS = [
-  { label: "The Lab", href: "/#lab" },
+  { label: "Systems", href: "/#systems" },
   { label: "About", href: "/#about" },
   { label: "Services", href: "/#services" },
-  { label: "Reach Me", href: "/contact" },
 ];
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const handleSoundToggle = () => {
-    const isEnabled = soundFx.toggle();
-    setSoundEnabled(isEnabled);
-  };
-
-  const openAskSam = () => {
-    soundFx.playChime(600, 0.08);
-    window.dispatchEvent(new CustomEvent("open-ask-sam"));
-  };
-
-  const handleLinkClick = () => {
-    soundFx.playHover();
-    setMobileMenuOpen(false);
-  };
+  const { openAssistant } = useAskSam();
+  const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-40 flex justify-center px-4 py-3 sm:py-4 transition-all duration-300">
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--canvas)]/85 backdrop-blur-md swiss-transition">
       <nav
         aria-label="Main Navigation"
-        className={`w-full max-w-6xl flex items-center justify-between px-4 sm:px-6 py-2.5 rounded-full transition-all duration-300 ${
-          scrolled
-            ? "bg-[#080d1a]/90 backdrop-blur-xl border border-[#1e293b] shadow-2xl shadow-black/60"
-            : "bg-[#080d1a]/50 backdrop-blur-md border border-[#1e293b]/60"
-        }`}
+        className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4"
       >
-        {/* Brand Name */}
-        <a
-          href="#"
-          onClick={() => soundFx.playChime(440, 0.05)}
-          className="flex items-center gap-2.5 group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-md"
+        {/* Left: Brand Wordmark */}
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-sm"
         >
-          <span className="w-2 h-2 rounded-full bg-[#ccff00] shadow-[0_0_8px_#ccff00] group-hover:scale-125 transition-transform" />
-          <span className="font-mono font-black tracking-wider text-sm sm:text-base text-white group-hover:text-blue-300 transition-colors">
+          <span
+            aria-hidden="true"
+            className="w-2 h-2 rounded-full bg-[var(--accent)] shrink-0"
+          />
+          <span className="font-mono font-bold tracking-tight text-sm sm:text-base text-[var(--text-primary)]">
             SAM CODES
           </span>
-          <span className="hidden md:inline text-[10px] uppercase font-mono px-1.5 py-0.5 rounded bg-blue-600/15 border border-blue-500/30 text-blue-400 font-bold">
-            v2.0
+          <span className="hidden sm:inline-block text-[11px] font-mono text-[var(--text-muted)] border-l border-[var(--border)] pl-2.5">
+            Sam-CodesAI
           </span>
-        </a>
+        </Link>
 
-        {/* Desktop Navigation Links */}
-        <div className="hidden lg:flex items-center gap-6">
+        {/* Center: 3 Core Navigation Links */}
+        <div className="hidden md:flex items-center gap-7">
           {NAV_LINKS.map((link) => (
-            <a
+            <Link
               key={link.href}
               href={link.href}
-              onMouseEnter={() => soundFx.playHover()}
-              className="text-xs font-mono uppercase tracking-wider text-slate-300 hover:text-white transition-colors relative py-1 focus:outline-none focus-visible:text-sky-400"
+              className="text-xs font-mono uppercase tracking-wider text-[var(--text-muted)] hover:text-[var(--text-primary)] swiss-transition py-1 focus:outline-none focus-visible:text-[var(--accent)]"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </div>
 
-        {/* Right Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Audio FX Toggle (Hidden on narrow mobile to prevent navbar width overflow) */}
+        {/* Right: Theme Toggle, Ask Sam Cmd+K, Primary CTA */}
+        <div className="flex items-center gap-2 sm:gap-2.5">
           <button
             type="button"
-            onClick={handleSoundToggle}
-            aria-label={soundEnabled ? "Mute interactive audio" : "Enable interactive audio"}
-            title={soundEnabled ? "Audio FX Active (Click to mute)" : "Enable subtle Audio FX"}
-            className={`hidden sm:flex p-2 rounded-full border transition-all text-xs items-center justify-center cursor-pointer min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] ${
-              soundEnabled
-                ? "bg-blue-600/15 border-blue-500/40 text-blue-400 shadow-[0_0_12px_rgba(37,99,235,0.3)]"
-                : "bg-white/[0.03] border-white/[0.08] text-slate-400 hover:text-slate-200"
-            }`}
+            onClick={toggleTheme}
+            aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+            title={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+            className="h-9 w-9 rounded-md border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-[var(--text-muted)] hover:text-[var(--text-primary)] flex items-center justify-center swiss-transition cursor-pointer"
           >
-            {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+            {theme === "light" ? <Moon size={15} /> : <Sun size={15} />}
           </button>
 
-          {/* Ask Sam AI Assistant Trigger */}
           <button
             type="button"
-            onClick={openAskSam}
-            aria-label="Open Ask Sam interactive assistant"
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-blue-600/15 border border-blue-500/30 text-blue-300 hover:text-white hover:border-blue-400 hover:bg-blue-600/25 transition-all text-xs font-mono cursor-pointer shadow-sm min-h-[40px] sm:min-h-[44px]"
+            onClick={openAssistant}
+            aria-label="Open Ask Sam command palette"
+            className="h-9 px-3 rounded-md border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-xs font-mono text-[var(--text-primary)] flex items-center gap-2 swiss-transition cursor-pointer"
           >
-            <Sparkles size={13} className="text-[#ccff00] animate-pulse" />
+            <Search size={13} className="text-[var(--accent)]" />
             <span>Ask Sam</span>
+            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] rounded bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-muted)]">
+              ⌘K
+            </kbd>
           </button>
 
-          {/* Work With Me CTA */}
-          <a
+          <Link
             href="/contact"
-            onClick={() => soundFx.playChime(520, 0.08)}
-            className="hidden sm:inline-flex items-center justify-center px-5 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white transition-all text-xs font-semibold tracking-wide shadow-md shadow-blue-600/25 cursor-pointer min-h-[44px]"
+            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-mono font-semibold swiss-transition cursor-pointer"
           >
-            Work with me
-          </a>
+            <span>Start a Brief</span>
+            <ArrowUpRight size={13} />
+          </Link>
 
-          {/* Mobile Menu Hamburger */}
           <button
             type="button"
-            onClick={() => {
-              soundFx.playHover();
-              setMobileMenuOpen(!mobileMenuOpen);
-            }}
-            aria-label="Toggle mobile menu"
-            className="p-2.5 lg:hidden rounded-full bg-white/[0.03] border border-white/[0.08] text-slate-300 hover:text-white cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+            className="md:hidden h-9 w-9 rounded-md border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] flex items-center justify-center cursor-pointer"
           >
             {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
         </div>
       </nav>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-x-4 top-20 bg-[#080d1a]/98 backdrop-blur-2xl border border-[#1e293b] rounded-2xl p-6 shadow-2xl flex flex-col gap-4 animate-in fade-in slide-in-from-top-4 duration-200 z-50">
-          <div className="flex flex-col gap-1">
+        <div className="md:hidden border-t border-[var(--border)] bg-[var(--canvas)] px-4 py-4 space-y-3 animate-fade-in">
+          <div className="flex flex-col divide-y divide-[var(--border)]">
             {NAV_LINKS.map((link) => (
-              <a
+              <Link
                 key={link.href}
                 href={link.href}
-                onClick={handleLinkClick}
-                className="text-sm font-mono tracking-wider text-slate-300 hover:text-blue-400 py-3 border-b border-white/[0.04] transition-colors min-h-[44px] flex items-center"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-3 text-xs font-mono uppercase tracking-wider text-[var(--text-primary)] hover:text-[var(--accent)] swiss-transition"
               >
                 {link.label}
-              </a>
+              </Link>
             ))}
           </div>
-          <div className="pt-2 flex flex-col gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                openAskSam();
-              }}
-              className="w-full py-3.5 px-4 rounded-xl bg-blue-600/15 border border-blue-500/30 text-blue-300 font-mono text-xs flex items-center justify-center gap-2 cursor-pointer min-h-[48px]"
-            >
-              <Sparkles size={15} className="text-[#ccff00]" />
-              <span>Ask Sam Grounded Assistant</span>
-            </button>
-            <a
-              href="/contact"
-              onClick={handleLinkClick}
-              className="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs text-center cursor-pointer transition-colors min-h-[48px] flex items-center justify-center shadow-lg shadow-blue-600/25"
-            >
-              Work with me directly
-            </a>
-          </div>
+
+          <Link
+            href="/contact"
+            onClick={() => setMobileMenuOpen(false)}
+            className="w-full h-10 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-mono font-semibold flex items-center justify-center gap-1.5 swiss-transition"
+          >
+            <span>Start a Brief</span>
+            <ArrowUpRight size={14} />
+          </Link>
         </div>
       )}
     </header>

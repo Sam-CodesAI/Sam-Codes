@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Tier 1: Semantic RAG over SutraDB (v2.0 Vector Core)
+    // Tier 1: Optional live SutraDB v5.5.0 retrieval when SUTRADB_URL is configured
     const sutraUrl = process.env.SUTRADB_URL;
     if (sutraUrl) {
       try {
@@ -40,6 +40,7 @@ export async function POST(req: NextRequest) {
           if (top.score >= 0.40 && top.text) {
             return NextResponse.json({
               answer: top.text,
+              retrievalEngine: "SutraDB v5.5.0",
               source: "sutradb",
               confidence: top.score,
               latency_ms: queryResult.latency_ms ?? 0,
@@ -47,14 +48,15 @@ export async function POST(req: NextRequest) {
           }
         }
       } catch {
-        // Fall through to deterministic grounding on network/engine failure
+        // Fall through cleanly to local grounded KB on timeout or unreachable SutraDB
       }
     }
 
-    // Tier 2: Deterministic Verified Grounding Fallback
+    // Tier 2: Local Grounded Knowledge Base Fallback
     const fallbackAnswer = queryDeterministicAssistant(query, assistantKnowledgeBase);
     return NextResponse.json({
       answer: fallbackAnswer,
+      retrievalEngine: "Grounded KB",
       source: "deterministic_fallback",
       confidence: 1.0,
       latency_ms: 0,

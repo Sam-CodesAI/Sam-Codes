@@ -2,93 +2,81 @@
 
 import React from "react";
 import Link from "next/link";
-import { profileData } from "@/data/profile";
-import { soundFx } from "@/utils/sound";
-import { ArrowUp, Terminal, Send } from "lucide-react";
+import { ArrowUp, ArrowUpRight } from "lucide-react";
 
 export default function Footer() {
   const scrollToTop = () => {
-    soundFx.playChime(520, 0.06);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const triggerTelemetry = () => {
-    soundFx.playChime(660, 0.08);
-    window.dispatchEvent(new CustomEvent("toggle-telemetry"));
-  };
-
   return (
-    <footer className="relative border-t border-[#1e293b] bg-[#030509]/95 backdrop-blur-xl px-4 sm:px-6 py-12 text-xs font-mono text-slate-400">
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-        {/* Brand & Location */}
-        <div className="flex flex-col items-center md:items-start text-center md:text-left gap-1">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-[#ccff00] shadow-[0_0_8px_#ccff00]" />
-            <span className="font-black text-white tracking-wider">SAM CODES</span>
-            <span className="text-slate-600">/</span>
-            <span className="text-slate-300">{profileData.fullName}</span>
+    <footer className="border-t border-[var(--border)] bg-[var(--surface)] px-4 sm:px-6 py-10 text-xs font-mono text-[var(--text-muted)]">
+      <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        {/* Identity */}
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-[var(--text-primary)] font-bold">
+            <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+            <span>SAM CODES</span>
+            <span className="text-[var(--text-muted)] font-normal">/</span>
+            <span className="font-medium">Samarth Nimangre</span>
           </div>
-          <div className="text-[11px] text-slate-500">
-            {profileData.location} · 17yo AI Systems Builder
-          </div>
+          <p className="text-[11px] text-[var(--text-muted)]">
+            Personal engineering practice powering Sam-CodesAI.
+          </p>
         </div>
 
-        {/* Quick Nav Links */}
-        <div className="flex flex-wrap items-center justify-center gap-5 text-[11px] uppercase tracking-wider text-slate-400">
-          <a href="/#lab" className="hover:text-white transition-colors">
-            The Lab
-          </a>
-          <a href="/#about" className="hover:text-white transition-colors">
+        {/* Navigation & Channels */}
+        <div className="flex flex-wrap items-center gap-5 text-[11px] uppercase tracking-wider">
+          <Link href="/#systems" className="hover:text-[var(--text-primary)] swiss-transition">
+            Systems
+          </Link>
+          <Link href="/#about" className="hover:text-[var(--text-primary)] swiss-transition">
             About
-          </a>
-          <a href="/#services" className="hover:text-white transition-colors">
+          </Link>
+          <Link href="/#services" className="hover:text-[var(--text-primary)] swiss-transition">
             Services
-          </a>
-          <Link href="/contact" className="text-[#ccff00] hover:text-white transition-colors">
-            Reach Me [Portal]
+          </Link>
+          <Link href="/contact" className="text-[var(--accent)] hover:underline">
+            Start a Brief
           </Link>
         </div>
 
-        {/* Actions: Telemetry Trigger & Back to Top */}
+        {/* External Profiles & Back to Top */}
         <div className="flex items-center gap-3">
           <a
-            href="https://t.me/Samarth1306"
+            href="https://github.com/Sam-CodesAI"
             target="_blank"
             rel="noreferrer"
-            className="px-3 py-1.5 rounded-lg bg-blue-600/15 border border-blue-500/30 text-blue-300 hover:text-white text-[11px] flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] swiss-transition"
           >
-            <Send size={12} />
-            <span>@Samarth1306</span>
+            <span>GitHub</span>
+            <ArrowUpRight size={12} />
           </a>
 
-          <button
-            type="button"
-            onClick={triggerTelemetry}
-            title="Toggle Developer Telemetry (Shift + D)"
-            className="px-2.5 py-1.5 rounded-lg bg-[#080d1a] hover:bg-[#0f172a] border border-[#1e293b] text-slate-400 hover:text-blue-300 text-[10px] flex items-center gap-1.5 transition-colors cursor-pointer"
+          <a
+            href="https://www.freelancer.com/u/samcodesai"
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--canvas)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] swiss-transition"
           >
-            <Terminal size={12} />
-            <span>Shift+D</span>
-          </button>
+            <span>Freelancer</span>
+            <ArrowUpRight size={12} />
+          </a>
 
           <button
             type="button"
             onClick={scrollToTop}
             aria-label="Scroll to top of page"
-            className="p-2 rounded-lg bg-[#080d1a] hover:bg-[#0f172a] border border-[#1e293b] text-slate-400 hover:text-white transition-colors cursor-pointer"
+            className="h-8 w-8 rounded-md border border-[var(--border)] bg-[var(--canvas)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] flex items-center justify-center swiss-transition cursor-pointer"
           >
             <ArrowUp size={14} />
           </button>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto mt-8 pt-6 border-t border-[#1e293b]/60 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
-        <div>
-          © {new Date().getFullYear()} {profileData.brandName}. Zero hypothetical claims. Verified production code.
-        </div>
-        <div className="text-slate-500">
-          Engineered with Next.js 16, React 19, Three.js WebGL &amp; Tailwind CSS v4
-        </div>
+      <div className="max-w-6xl mx-auto mt-8 pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px]">
+        <span>© {new Date().getFullYear()} Samarth Nimangre · SAM CODES &amp; Sam-CodesAI</span>
+        <span>Built with Next.js App Router, TypeScript &amp; Tailwind CSS</span>
       </div>
     </footer>
   );

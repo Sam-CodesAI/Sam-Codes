@@ -6,22 +6,21 @@ import {
   assistantKnowledgeBase,
   KnowledgeQnA,
 } from "@/data/assistantKnowledge";
-import { soundFx } from "@/utils/sound";
-import { Sparkles, Send, X, Bot, User, RotateCcw } from "lucide-react";
+import { useAskSam } from "@/components/AskSamContext";
+import { Send, X, RotateCcw, Terminal, CornerDownLeft } from "lucide-react";
 
 interface ChatMessage {
   id: string;
   sender: "user" | "assistant";
   text: string;
-  timestamp: string;
 }
 
 const DEFAULT_CHIPS = [
-  "What does Sam build?",
-  "How can Sam help?",
-  "What is Sam currently exploring?",
-  "Show me Sam's work.",
-  "How can I work with Sam?",
+  "SutraDB v5.5.0 benchmarks",
+  "How does TeleFlow work?",
+  "SAM CODES vs. Sam-CodesAI",
+  "Services & turnarounds",
+  "Hire on Freelancer",
 ];
 
 export default function AskSamAssistant({
@@ -29,44 +28,49 @@ export default function AskSamAssistant({
 }: {
   knowledge?: KnowledgeQnA[];
 }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const { isOpen, closeAssistant, toggleAssistant } = useAskSam();
   const [inputValue, setInputValue] = useState("");
+  const [retrievalEngine, setRetrievalEngine] = useState<string>("Grounded KB");
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
       sender: "assistant",
-      text: "Hello! I am Sam's portfolio assistant. Ask me anything about what Sam builds, his approach to automation and web systems, or how to get in touch.",
-      timestamp: "Just now",
+      text: "Ask Sam anything about SutraDB v5.5.0 benchmarks, TeleFlow architecture, SAM CODES / Sam-CodesAI services, or starting a brief.",
     },
   ]);
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
+  // Global Cmd+K / Ctrl+K command palette shortcut
   useEffect(() => {
-    const handleOpen = () => {
-      setIsOpen(true);
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        toggleAssistant();
+      } else if (e.key === "Escape" && isOpen) {
+        e.preventDefault();
+        closeAssistant();
+      }
     };
-    window.addEventListener("open-ask-sam", handleOpen);
-    return () => window.removeEventListener("open-ask-sam", handleOpen);
-  }, []);
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, [isOpen, toggleAssistant, closeAssistant]);
 
   useEffect(() => {
-    if (isOpen) {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }
+    if (!isOpen) return;
+    inputRef.current?.focus();
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isOpen]);
 
   const handleSend = async (textToSend?: string) => {
-    const query = textToSend || inputValue;
-    if (!query.trim()) return;
-
-    soundFx.playHover();
+    const query = (textToSend ?? inputValue).trim();
+    if (!query || isTyping) return;
 
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       sender: "user",
       text: query,
-      timestamp: "Just now",
     };
 
     setMessages((prev) => [...prev, userMsg]);
@@ -81,204 +85,187 @@ export default function AskSamAssistant({
       });
 
       let answerText = "";
+      let engine = "Grounded KB";
+
       if (res.ok) {
-        const data = (await res.json()) as { answer?: string };
-        if (data.answer) {
-          answerText = data.answer;
-        }
+        const data = (await res.json()) as {
+          answer?: string;
+          retrievalEngine?: string;
+        };
+        if (data.answer) answerText = data.answer;
+        if (data.retrievalEngine) engine = data.retrievalEngine;
       }
 
       if (!answerText) {
         answerText = queryDeterministicAssistant(query, knowledge);
       }
 
-      const assistantMsg: ChatMessage = {
-        id: `assistant-${Date.now()}`,
-        sender: "assistant",
-        text: answerText,
-        timestamp: "Just now",
-      };
-      setMessages((prev) => [...prev, assistantMsg]);
+      setRetrievalEngine(engine);
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `assistant-${Date.now()}`,
+          sender: "assistant",
+          text: answerText,
+        },
+      ]);
     } catch {
       const fallbackAnswer = queryDeterministicAssistant(query, knowledge);
-      const assistantMsg: ChatMessage = {
-        id: `assistant-${Date.now()}`,
-        sender: "assistant",
-        text: fallbackAnswer,
-        timestamp: "Just now",
-      };
-      setMessages((prev) => [...prev, assistantMsg]);
+      setRetrievalEngine("Grounded KB");
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `assistant-${Date.now()}`,
+          sender: "assistant",
+          text: fallbackAnswer,
+        },
+      ]);
     } finally {
       setIsTyping(false);
-      soundFx.playChime(560, 0.08);
     }
   };
 
   const handleResetChat = () => {
-    soundFx.playHover();
+    setRetrievalEngine("Grounded KB");
     setMessages([
       {
         id: "welcome",
         sender: "assistant",
-        text: "Chat refreshed. What would you like to know about Sam?",
-        timestamp: "Just now",
+        text: "Session cleared. Ask about SutraDB v5.5.0, TeleFlow, or Sam-CodesAI capabilities.",
       },
     ]);
   };
 
+  if (!isOpen) return null;
+
   return (
-    <>
-      {/* Floating Trigger Button (Desktop Only, subtle glass button so it never obstructs content) */}
-      <button
-        type="button"
-        onClick={() => {
-          soundFx.playChime(600, 0.08);
-          setIsOpen(!isOpen);
-        }}
-        aria-label="Toggle Ask Sam assistant"
-        title="Ask Sam AI Assistant"
-        className="hidden md:flex fixed bottom-6 right-6 z-40 p-3 rounded-full bg-[#080d1a]/85 hover:bg-blue-600 border border-white/10 hover:border-blue-400/50 text-slate-300 hover:text-white shadow-2xl shadow-black/80 transition-all duration-300 hover:scale-110 cursor-pointer backdrop-blur-xl group items-center justify-center min-h-[44px] min-w-[44px]"
-      >
-        <Sparkles size={17} className="text-[#ccff00] group-hover:text-white transition-colors" />
-        <span className="sr-only">Ask Sam</span>
-      </button>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Ask Sam Command Palette"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closeAssistant();
+      }}
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 pt-12 sm:pt-4 bg-black/50 backdrop-blur-sm animate-fade-in"
+    >
+      <div className="w-full max-w-xl h-[80vh] sm:h-[600px] rounded-xl bg-[var(--surface)] border border-[var(--border-strong)] shadow-2xl flex flex-col overflow-hidden">
+        {/* Command Palette Header */}
+        <div className="px-4 py-3 border-b border-[var(--border)] bg-[var(--canvas)] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Terminal size={15} className="text-[var(--accent)] shrink-0" />
+            <span className="font-mono text-xs font-bold text-[var(--text-primary)] tracking-tight">
+              ASK SAM // COMMAND PALETTE
+            </span>
+            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)]">
+              ⌘K
+            </kbd>
+          </div>
 
-      {/* Assistant Modal / Drawer */}
-      {isOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Ask Sam Assistant"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
-        >
-          <div className="relative w-full sm:max-w-lg h-[80vh] sm:h-[650px] rounded-t-3xl sm:rounded-3xl bg-[#080d1a] border border-[#1e293b] flex flex-col shadow-2xl overflow-hidden">
-            {/* Modal Header */}
-            <div className="p-4 sm:p-5 border-b border-[#1e293b] flex items-center justify-between bg-[#0f172a]/80">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-600/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
-                  <Bot size={18} />
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-white flex items-center gap-2">
-                    <span>Ask Sam</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#ccff00]/10 text-[#ccff00] border border-[#ccff00]/30 font-semibold">
-                      Zero Hallucination
-                    </span>
-                  </div>
-                  <div className="text-[11px] font-mono text-slate-400">
-                    Grounded Knowledge Agent
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handleResetChat}
-                  title="Reset conversation"
-                  aria-label="Reset conversation"
-                  className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-                >
-                  <RotateCcw size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  aria-label="Close assistant"
-                  className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-                >
-                  <X size={18} />
-                </button>
-              </div>
-            </div>
-
-            {/* Chat Messages Area */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 font-mono text-xs">
-              {messages.map((m) => (
-                <div
-                  key={m.id}
-                  className={`flex gap-3 ${
-                    m.sender === "user" ? "justify-end" : "justify-start"
-                  }`}
-                >
-                  {m.sender === "assistant" && (
-                    <div className="w-7 h-7 rounded-lg bg-blue-600/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0 mt-0.5">
-                      <Bot size={14} />
-                    </div>
-                  )}
-
-                  <div
-                    className={`max-w-[82%] p-3.5 rounded-2xl leading-relaxed ${
-                      m.sender === "user"
-                        ? "bg-blue-600 text-white rounded-tr-none font-sans text-xs sm:text-sm shadow-md shadow-blue-600/20"
-                        : "bg-[#0f172a] border border-[#1e293b] text-slate-200 rounded-tl-none font-sans text-xs sm:text-sm"
-                    }`}
-                  >
-                    {m.text}
-                  </div>
-
-                  {m.sender === "user" && (
-                    <div className="w-7 h-7 rounded-lg bg-[#0f172a] border border-[#1e293b] flex items-center justify-center text-blue-300 shrink-0 mt-0.5">
-                      <User size={14} />
-                    </div>
-                  )}
-                </div>
-              ))}
-
-              {isTyping && (
-                <div className="flex gap-3 items-center text-slate-500 font-mono text-xs">
-                  <div className="w-7 h-7 rounded-lg bg-blue-600/15 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
-                    <Bot size={14} />
-                  </div>
-                  <span className="animate-pulse">Retrieving grounded facts...</span>
-                </div>
-              )}
-
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Quick Prompt Chips */}
-            <div className="px-4 py-2 border-t border-[#1e293b] bg-[#030509]/60 overflow-x-auto flex gap-1.5 no-scrollbar">
-              {DEFAULT_CHIPS.map((chip, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => handleSend(chip)}
-                  className="px-2.5 py-1 rounded-full bg-[#080d1a] hover:bg-[#0f172a] border border-[#1e293b] hover:border-blue-500/40 text-[11px] text-slate-300 hover:text-white transition-colors whitespace-nowrap cursor-pointer shrink-0"
-                >
-                  {chip}
-                </button>
-              ))}
-            </div>
-
-            {/* Message Input Box */}
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                handleSend();
-              }}
-              className="p-3 sm:p-4 border-t border-[#1e293b] bg-[#080d1a] flex items-center gap-2"
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={handleResetChat}
+              title="Reset conversation"
+              aria-label="Reset conversation"
+              className="h-8 w-8 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] flex items-center justify-center swiss-transition cursor-pointer"
             >
-              <input
-                type="text"
-                value={inputValue}
-                onChange={(e) => setInputValue(e.target.value)}
-                placeholder="Ask about turnaround, scoping, or how Sam builds..."
-                className="flex-1 px-4 py-3 rounded-xl bg-[#030509] border border-[#1e293b] text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none focus:border-blue-400 transition-colors min-h-[44px]"
-              />
-
-              <button
-                type="submit"
-                disabled={!inputValue.trim()}
-                aria-label="Send question"
-                className="p-3 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:pointer-events-none text-white font-bold transition-all cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center shadow-md shadow-blue-600/30"
-              >
-                <Send size={16} />
-              </button>
-            </form>
+              <RotateCcw size={14} />
+            </button>
+            <button
+              type="button"
+              onClick={closeAssistant}
+              aria-label="Close assistant"
+              className="h-8 w-8 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] flex items-center justify-center swiss-transition cursor-pointer"
+            >
+              <X size={16} />
+            </button>
           </div>
         </div>
-      )}
-    </>
+
+        {/* Message Stream */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[var(--surface)]">
+          {messages.map((m) => (
+            <div
+              key={m.id}
+              className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"}`}
+            >
+              <div
+                className={`max-w-[88%] px-3.5 py-2.5 rounded-lg text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+                  m.sender === "user"
+                    ? "bg-[var(--accent)] text-white font-medium"
+                    : "bg-[var(--canvas)] border border-[var(--border)] text-[var(--text-primary)]"
+                }`}
+              >
+                {m.text}
+              </div>
+            </div>
+          ))}
+
+          {isTyping && (
+            <div className="text-xs font-mono text-[var(--text-muted)] px-1">
+              Querying grounded index...
+            </div>
+          )}
+
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* Wrapped Quick Prompt Chips (zero clipping / zero horizontal scrollbar) */}
+        <div className="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--canvas)] flex flex-wrap gap-1.5">
+          {DEFAULT_CHIPS.map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              onClick={() => handleSend(chip)}
+              className="px-2.5 py-1 rounded-md bg-[var(--surface)] hover:border-[var(--accent)] border border-[var(--border)] text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] swiss-transition cursor-pointer"
+            >
+              {chip}
+            </button>
+          ))}
+        </div>
+
+        {/* Input Form */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleSend();
+          }}
+          className="px-3 py-2.5 border-t border-[var(--border)] bg-[var(--surface)] flex items-center gap-2"
+        >
+          <input
+            ref={inputRef}
+            type="text"
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            placeholder="Ask about SutraDB v5.5.0, TeleFlow, or hiring Sam-CodesAI..."
+            className="flex-1 h-10 px-3 rounded-md bg-[var(--canvas)] border border-[var(--border)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] swiss-transition"
+          />
+          <button
+            type="submit"
+            disabled={!inputValue.trim() || isTyping}
+            aria-label="Send question"
+            className="h-10 px-3.5 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 disabled:pointer-events-none text-white text-xs font-mono font-semibold flex items-center gap-1.5 swiss-transition cursor-pointer"
+          >
+            <Send size={14} />
+            <span className="hidden sm:inline">Ask</span>
+          </button>
+        </form>
+
+        {/* Subtle Command Palette Footer showing Retrieval Engine */}
+        <div className="px-4 py-1.5 border-t border-[var(--border)] bg-[var(--canvas)] flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
+          <div className="flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-dot)]" />
+            <span>Engine: {retrievalEngine}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1">
+              <CornerDownLeft size={10} /> Submit
+            </span>
+            <span>·</span>
+            <span>ESC Close</span>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

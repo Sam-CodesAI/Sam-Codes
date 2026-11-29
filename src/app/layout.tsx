@@ -1,30 +1,26 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import NeuralField from "@/components/NeuralField";
-import AnalyticsTracker from "@/components/AnalyticsTracker";
 
 export const metadata: Metadata = {
   title: {
-    default: "SAM CODES — Intelligent Digital Systems & Autonomous Workflows",
+    default: "Samarth Nimangre (SAM CODES) — Systems & AI Engineer | Sam-CodesAI",
     template: "%s | SAM CODES",
   },
   description:
-    "Samarth Nimangre — AI Developer & Automation Engineer. Building autonomous agent workflows, edge webhook integrations, and production web applications with zero fabrication.",
+    "Samarth Nimangre (SAM CODES) — Systems & AI Engineer building sub-millisecond search infrastructure (SutraDB v5.5.0) and autonomous intake pipelines (TeleFlow) under Sam-CodesAI.",
   keywords: [
-    "Sam Codes",
+    "SAM CODES",
+    "Sam-CodesAI",
     "Samarth Nimangre",
-    "Samarth Nimangre Karnataka",
-    "AI Developer",
-    "Automation Builder",
-    "Automation Engineer",
-    "AI Agents",
-    "Agentic Workflows",
-    "Next.js Developer India",
-    "Fullstack AI Engineer",
-    "Supabase Developer",
-    "WhatsApp Webhook Automation",
+    "SutraDB",
+    "TeleFlow",
+    "Systems Engineer",
+    "AI Engineer",
+    "Vector Search",
+    "Rust PyO3",
+    "Next.js",
   ],
-  authors: [{ name: "Samarth Nimangre (Sam)", url: "https://sam-codes.vercel.app" }],
+  authors: [{ name: "Samarth Nimangre", url: "https://sam-codes.vercel.app" }],
   creator: "Samarth Nimangre",
   metadataBase: new URL("https://sam-codes.vercel.app"),
   alternates: {
@@ -34,16 +30,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://sam-codes.vercel.app",
-    title: "SAM CODES — Intelligent Digital Systems & Autonomous Workflows",
+    title: "Samarth Nimangre (SAM CODES) — Systems & AI Engineer",
     description:
-      "Samarth Nimangre — AI Developer & Automation Engineer. Building autonomous agent workflows, edge webhook integrations, and production web applications.",
+      "Building sub-millisecond search infrastructure and autonomous intake pipelines under SAM CODES & Sam-CodesAI.",
     siteName: "SAM CODES",
   },
   twitter: {
     card: "summary_large_image",
-    title: "SAM CODES — Intelligent Digital Systems & Autonomous Workflows",
+    title: "Samarth Nimangre (SAM CODES) — Systems & AI Engineer",
     description:
-      "Samarth Nimangre — AI Developer & Automation Engineer. Building autonomous agent workflows, edge webhook integrations, and production web applications.",
+      "Building sub-millisecond search infrastructure and autonomous intake pipelines under SAM CODES & Sam-CodesAI.",
     creator: "@Sam_CodeAI",
   },
   robots: {
@@ -60,7 +56,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#030509",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F7F7F5" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0C0E" },
+  ],
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -73,58 +72,43 @@ const jsonLd = {
       "@type": "Person",
       "@id": "https://sam-codes.vercel.app/#samarth",
       "name": "Samarth Nimangre",
-      "alternateName": "Sam",
+      "alternateName": "SAM CODES",
       "url": "https://sam-codes.vercel.app",
-      "jobTitle": "AI Developer & Workflow Automation Engineer",
+      "jobTitle": "Systems & AI Engineer",
       "worksFor": {
         "@type": "Organization",
-        "name": "SAM CODES",
+        "name": "Sam-CodesAI",
+        "url": "https://github.com/Sam-CodesAI",
       },
       "sameAs": [
+        "https://github.com/Sam-CodesAI",
+        "https://www.freelancer.com/u/samcodesai",
         "https://t.me/Samarth1306",
-        "https://www.instagram.com/samarth.buildss/",
         "https://www.linkedin.com/in/sam-codesai",
         "https://x.com/Sam_CodeAI",
-        "https://github.com/Sam-CodesAI",
-        "https://www.reddit.com/user/SamarthBuilds_/",
-      ],
-      "knowsAbout": [
-        "Artificial Intelligence",
-        "AI Agents",
-        "Vector Databases",
-        "Next.js",
-        "React",
-        "TypeScript",
-        "Supabase",
-        "PostgreSQL",
       ],
     },
     {
       "@type": "ProfessionalService",
       "@id": "https://sam-codes.vercel.app/#service",
-      "name": "SAM CODES",
+      "name": "Sam-CodesAI",
       "url": "https://sam-codes.vercel.app",
-      "description": "High-velocity AI systems, vector engines, and edge telephony engineered with zero fabrication.",
+      "description":
+        "Sub-millisecond hybrid search infrastructure, autonomous intake pipelines, and production web systems.",
       "provider": {
         "@id": "https://sam-codes.vercel.app/#samarth",
       },
       "areaServed": "Global",
       "availableChannel": {
         "@type": "ServiceChannel",
-        "serviceUrl": "https://sam-codes.vercel.app/#contact",
-      },
-    },
-    {
-      "@type": "WebSite",
-      "@id": "https://sam-codes.vercel.app/#website",
-      "url": "https://sam-codes.vercel.app",
-      "name": "SAM CODES",
-      "publisher": {
-        "@id": "https://sam-codes.vercel.app/#samarth",
+        "serviceUrl": "https://sam-codes.vercel.app/contact",
       },
     },
   ],
 };
+
+// Blocking inline script prevents any light/dark hydration flicker on first paint.
+const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('sam-codes-theme');if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -132,34 +116,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark scroll-smooth max-w-full overflow-x-hidden">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="relative bg-[#030509] text-slate-100 antialiased selection:bg-blue-600/35 selection:text-white min-h-screen max-w-full overflow-x-hidden">
-        {/* Background Neural Canvas */}
-        <NeuralField />
-
-        {/* Global Privacy Telemetry */}
-        <AnalyticsTracker />
-
-        {/* Ambient Top Glow Orbs - Contained with overflow-hidden to prevent horizontal page expansion */}
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden z-0">
-          <div
-            className="absolute top-[-15vw] left-[10vw] w-[55vw] h-[45vw] rounded-full glow-orb-cobalt blur-[130px] opacity-40"
-          />
-          <div
-            className="absolute top-[45vh] right-[-15vw] w-[40vw] h-[40vw] rounded-full glow-orb-lime blur-[150px] opacity-20"
-          />
-        </div>
-
-        {/* Main Content Hierarchy */}
-        <div className="relative z-10 flex min-h-screen flex-col w-full max-w-full overflow-x-hidden">
-          {children}
-        </div>
+      <body className="min-h-screen antialiased overflow-x-clip">
+        {children}
       </body>
     </html>
   );

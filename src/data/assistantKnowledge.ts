@@ -10,141 +10,128 @@ export interface KnowledgeQnA {
 
 export const assistantKnowledgeBase: KnowledgeQnA[] = [
   {
-    id: "pricing-and-rates",
-    question: "What are your rates and pricing models?",
-    keywords: ["price", "pricing", "rate", "cost", "charge", "fees", "how much", "quote", "budget", "tier"],
-    category: "PRICING",
+    id: "identity-and-brand",
+    question: "Who is Samarth Nimangre and what is SAM CODES vs Sam-CodesAI?",
+    keywords: [
+      "who",
+      "sam",
+      "samarth",
+      "nimangre",
+      "sam codes",
+      "sam-codesai",
+      "about",
+      "builder",
+      "agency",
+      "lab",
+    ],
+    category: "ABOUT",
     answer:
-      "SAM CODES operates on transparent, milestone-driven pricing with 5 distinct tiers:\n" +
-      "1. Micro-Fixes & Scripts: ₹1,000 – ₹2,500 ($15–$30 USD) | Same-day delivery (6–12 hrs)\n" +
-      "2. Workflow & Business Automation: ₹5,000 – ₹12,000 ($70–$150 USD) | 24–48 hrs\n" +
-      "3. AI Chatbots & Agents (WhatsApp/Telegram/Web): ₹8,000 – ₹18,000 ($100–$220 USD) | 2–4 days\n" +
-      "4. Websites & Modern Web Apps: ₹12,000 – ₹25,000 ($150–$300 USD) | 3–5 days\n" +
-      "5. Rapid MVPs & Prototypes: ₹25,000 – ₹50,000 ($300–$600 USD) | 5–10 days\n\n" +
-      "Every project includes verified live previews before final payment.",
+      "Samarth Nimangre (SAM CODES) is a Systems & AI Engineer building sub-millisecond search infrastructure and autonomous intake pipelines. SAM CODES is his personal developer identity, and Sam-CodesAI is his AI lab and engineering studio (github.com/Sam-CodesAI · freelancer.com/u/samcodesai).",
   },
   {
-    id: "turnaround-and-timelines",
-    question: "How fast can you start and deliver?",
-    keywords: ["timeline", "turnaround", "fast", "urgent", "deadline", "how long", "speed", "delivery", "asap"],
-    category: "TIMELINE",
+    id: "sutradb-v550",
+    question: "Tell me about SutraDB v5.5.0 and its benchmarks.",
+    keywords: [
+      "sutradb",
+      "vector",
+      "rust",
+      "pyo3",
+      "hnsw",
+      "bm25",
+      "roaringbitmap",
+      "wal",
+      "swb1",
+      "benchmark",
+      "latency",
+      "qps",
+      "recall",
+      "simd",
+      "avx",
+    ],
+    category: "PORTFOLIO",
     answer:
-      "Sam specializes in rapid, surgical turnarounds:\n" +
-      "• Urgent bug fixes & scrapers: Same-day delivery (often under 6–12 hours).\n" +
-      "• Workflow automations: 24 to 48 hours.\n" +
-      "• AI bots & web applications: 3 to 5 days.\n" +
-      "Development starts immediately upon scoping agreement. You receive regular video walkthroughs and live staging preview links throughout the build.",
+      "SutraDB v5.5.0 is a hybrid vector & lexical search engine built on a unified native Rust core (NativeCollection) with PyO3 ABI3 Python bindings, AVX-512F/AVX2+FMA/ARM NEON SIMD kernels, flat dense HNSW + RoaringBitmap filtering, SQ8/BQ/PQ quantization with mmap eviction, lock-free BM25 + WAND, SWB1 binary WAL, and standalone sutradb-server (gRPC + HTTP, RBAC, Prometheus).\n\nVerified 100K×768d benchmarks: 0.187 ms P50 filtered (4,913.9 QPS), 0.417 ms P50 unfiltered (2,291.2 QPS), 100% Recall@10, 332/332 passing tests, and 5/5 chaos stress tests (including 3× SIGKILL WAL recovery). Repo: https://github.com/Sam-CodesAI/SutraDB",
   },
   {
-    id: "payment-methods-and-terms",
-    question: "How does payment work and what payment methods do you accept?",
-    keywords: ["payment", "pay", "upi", "paypal", "stripe", "bank", "deposit", "escrow", "terms", "method", "invoice"],
-    category: "PAYMENT",
+    id: "teleflow-engine",
+    question: "What is TeleFlow?",
+    keywords: [
+      "teleflow",
+      "telegram",
+      "intake",
+      "lead",
+      "crm",
+      "qualifier",
+      "webhook",
+      "bot",
+      "guardrail",
+    ],
+    category: "PORTFOLIO",
     answer:
-      "Payment terms are structured for complete client confidence:\n" +
-      "• India: Instant UPI transfer to `6361209256@ibl` or NEFT/IMPS bank transfer.\n" +
-      "• International: PayPal, Stripe credit card invoice, or Wise direct transfer (USD/EUR/GBP).\n" +
-      "• Structure: For micro-tasks, 100% on delivery after you test the working demo. For larger projects, standard 50% deposit and 50% upon final domain launch or code handoff.",
+      "TeleFlow is an asynchronous Telegram AI lead qualification and edge CRM intake engine. It verifies webhooks, enforces deterministic guardrails against fabricated claims, extracts structured project briefs across turns into PostgreSQL, and sends real-time alerts to the operator. Repo: https://github.com/Sam-CodesAI/teleflow-agent",
   },
   {
     id: "what-does-sam-build",
-    question: "What does Sam build?",
-    keywords: ["build", "create", "what", "services", "capabilities", "skills", "product", "offerings"],
+    question: "What systems and services does Sam-CodesAI offer?",
+    keywords: [
+      "build",
+      "service",
+      "services",
+      "offer",
+      "help",
+      "capabilities",
+      "what",
+      "rag",
+      "mvp",
+      "web",
+      "search",
+      "backend",
+    ],
     category: "SERVICES",
     answer:
-      "Sam builds focused digital systems across 5 core areas: custom AI chatbots (Telegram, WhatsApp, Web), multi-app workflow automations (Stripe, Slack, Notion, Airtable), high-speed modern web applications (Next.js 15+, React, Tailwind CSS), rapid functional MVPs, and surgical micro-fixes / Python scraping scripts.",
+      "Sam-CodesAI delivers across 3 core tracks:\n" +
+      "01 // AI Agents & Intake Automation (24–48h turnaround): Telegram/WhatsApp qualifiers, RAG assistants, CRM webhooks.\n" +
+      "02 // Production Web Apps & Rapid MVPs (3–7 days): Next.js App Router, strict TypeScript, Supabase auth & PostgreSQL.\n" +
+      "03 // Custom Search, RAG & Backend Systems (Custom scope): Hybrid vector/BM25 search, FastAPI/Rust APIs, RBAC & telemetry.",
   },
   {
-    id: "show-me-sams-work",
-    question: "Can I see previous work or live demos?",
-    keywords: ["work", "projects", "lab", "portfolio", "examples", "case study", "show", "demo", "previous", "proof"],
-    category: "PORTFOLIO",
+    id: "turnaround-and-scope",
+    question: "What are the turnarounds and how is work scoped?",
+    keywords: ["timeline", "turnaround", "fast", "how long", "price", "pricing", "cost", "scope", "quote"],
+    category: "TIMELINE",
     answer:
-      "Under Sam's strict zero-fabrication policy, all showcased work is 100% verified and clickable:\n" +
-      "• Production Portfolio: https://sam-codes.vercel.app\n" +
-      "• Live E-Commerce Checkout Repair Demo: https://sam-codes.vercel.app/demos/dokumentko\n" +
-      "• Autonomous Telegram AI Qualifier: @samarth_master_bot (~280ms latency, multi-turn reasoning)\n" +
-      "• WhatsApp 24/7 Intake Bridge: +91 8550816706 (Baileys WebSocket Multi-Device)",
+      "Turnarounds map cleanly to each engineering track:\n" +
+      "• AI Agents & Intake Automation: 24–48h turnaround.\n" +
+      "• Production Web Apps & Rapid MVPs: 3–7 days.\n" +
+      "• Custom Search, RAG & Backend Systems: Custom scope based on throughput, persistence, and API requirements.\n\n" +
+      "Submit a brief at /contact or hire directly on Freelancer (https://www.freelancer.com/u/samcodesai).",
   },
   {
-    id: "whatsapp-telegram-bot-building",
-    question: "Can you build a WhatsApp or Telegram bot for my business?",
-    keywords: ["whatsapp bot", "telegram bot", "bot", "auto-responder", "intake bot", "support bot", "ai agent"],
+    id: "tech-stack",
+    question: "What is Sam's core technical stack?",
+    keywords: ["stack", "tech", "rust", "python", "nextjs", "typescript", "supabase", "grpc", "postgres"],
     category: "SERVICES",
     answer:
-      "Yes! Sam builds production-grade WhatsApp and Telegram bots that run 24/7. Features include: automated lead qualification, instant push notifications to your personal phone whenever a client messages, FAQ answering grounded in your business documents, and CRM/database syncing (Supabase, Sheets, Notion). Turnaround is typically 2–4 days.",
+      "Core stack: Rust (NativeCollection, PyO3 ABI3, SIMD), Python (FastAPI, Pytest), TypeScript, Next.js App Router, React, Tailwind CSS, Supabase PostgreSQL, gRPC/HTTP APIs, and deterministic AI workflow orchestration.",
   },
   {
-    id: "tech-stack-and-tools",
-    question: "What technologies and stack do you use?",
-    keywords: ["stack", "technology", "tech", "languages", "frameworks", "tools", "python", "typescript", "nextjs"],
-    category: "SERVICES",
-    answer:
-      "Sam builds with modern 2026 production tooling:\n" +
-      "• Frontend: Next.js 16 (App Router, Turbopack), React 19, Tailwind CSS v4, Motion.\n" +
-      "• Backend & Scraping: Python 3.12+ (Asyncio, NumPy, Pandas, Playwright, Puppeteer), Node.js, TypeScript.\n" +
-      "• Database & Auth: Supabase PostgreSQL (14 Tables, Row-Level Security, B-tree indexes, Automated Backups).\n" +
-      "• AI & Cascades: Google Gemini 3.1 Flash Lite, Claude Code, OpenAI API, Model Context Protocol (MCP).\n" +
-      "• Messaging & Edge: Baileys (WhatsApp Web Multi-Device), Telegram Bot API, Vercel Edge, Docker.",
-  },
-  {
-    id: "guarantees-and-revisions",
-    question: "Do you offer revisions and post-launch support?",
-    keywords: ["revision", "support", "warranty", "guarantee", "maintenance", "bug", "refund"],
-    category: "SERVICES",
-    answer:
-      "Every project includes 14 days of free post-launch support and bug fixes. If any unexpected error occurs, Sam patches it immediately at zero additional cost. Full milestone demos are provided before final payments so you only pay for software that works exactly as specified.",
-  },
-  {
-    id: "how-to-work-with-sam",
-    question: "How can I work with Sam and get started?",
-    keywords: ["work", "hire", "contact", "reach", "collaborate", "start", "dm", "message", "telegram", "book", "whatsapp"],
+    id: "how-to-hire-or-contact",
+    question: "How can I contact or hire Samarth?",
+    keywords: ["work", "hire", "contact", "reach", "freelancer", "email", "gmail", "telegram", "github", "brief"],
     category: "CONTACT",
     answer:
-      `Getting started takes less than 2 minutes:\n` +
-      `1. WhatsApp: Message our 24/7 business intake line at +91 8550816706.\n` +
-      `2. Telegram: Chat with our AI Qualifier (${CONTACT_CONFIG.TELEGRAM_BOT_HANDLE}) or DM Samarth directly (${CONTACT_CONFIG.TELEGRAM_PERSONAL_HANDLE}).\n` +
-      `3. Email: Send your project notes to ${CONTACT_CONFIG.EMAIL_ADDRESS}.\n` +
-      `4. Direct Architecture Chat: DM Samarth directly on Telegram at ${CONTACT_CONFIG.TELEGRAM_PERSONAL_HANDLE} (${CONTACT_CONFIG.CAL_URL}).\n\n` +
-      `Share a brief summary of what you need built, and Samarth will provide an architectural blueprint and fixed quote within 2–4 hours.`,
-  },
-  {
-    id: "who-is-sam",
-    question: "Who is Sam?",
-    keywords: ["who", "sam", "samarth", "background", "about", "location", "student", "age", "years old"],
-    category: "ABOUT",
-    answer:
-      "Sam (Samarth Nimangre) is a 17-year-old Systems & Automation Operator, Infrastructure Engineer, and AI Developer based in Karnataka, India. He builds high-reliability web scrapers, automated lead pipelines, hardened cloud databases, and autonomous AI agents with intense velocity and craftsmanship.",
-  },
-  {
-    id: "b2b-lead-scraping",
-    question: "How do your B2B lead generation and web scraping pipelines work?",
-    keywords: ["scraper", "scraping", "lead gen", "apollo", "playwright", "enrichment", "leads", "crawler"],
-    category: "SERVICES",
-    answer:
-      "Sam builds resilient asynchronous Python scraping engines (Playwright/Puppeteer) paired with Apollo search APIs, automatic proxy rotation, DOM schema change monitoring, and Google Sheets OAuth 2.0 sync. Leads are normalized, deduplicated, and routed with 99.8% schema accuracy.",
-  },
-  {
-    id: "command-center-architecture",
-    question: "What is the SAM CODES Administrative Command Center?",
-    keywords: ["command center", "admin", "dashboard", "database", "rls", "security", "infrastructure"],
-    category: "PORTFOLIO",
-    answer:
-      "The Command Center is a full-stack Next.js 16 administrative hub managing 14 Supabase PostgreSQL tables. It features zero-trust Row-Level Security, sliding-window IP rate limiters, Web Crypto HMAC-SHA256 session tokens, live telemetry tracking, and automated SHA-256 database backup routines.",
-  },
-  {
-    id: "ecommerce-recommendation-engine",
-    question: "Can you build recommendation systems or machine learning engines?",
-    keywords: ["recommendation", "machine learning", "ml", "ecommerce", "cold start", "algorithm", "cosine"],
-    category: "SERVICES",
-    answer:
-      "Yes! Sam engineered a hybrid e-commerce recommendation engine that solves the cold-start problem (where users have 0 history) using Bayesian average rating smoothing with category priors, and transitions to TF-IDF cosine feature similarity (70/30 hybrid scoring) for returning users.",
+      `You can start a project brief or reach Samarth directly via:\n` +
+      `• Project Brief Form: /contact\n` +
+      `• Freelancer: https://www.freelancer.com/u/samcodesai\n` +
+      `• Telegram: ${CONTACT_CONFIG.TELEGRAM_PERSONAL_HANDLE} (${CONTACT_CONFIG.TELEGRAM_PERSONAL_URL})\n` +
+      `• Email: ${CONTACT_CONFIG.EMAIL_ADDRESS}\n` +
+      `• GitHub: https://github.com/Sam-CodesAI`,
   },
 ];
 
 /**
  * Deterministic Answer Resolver
- * Resolves user query against verified knowledge base with zero hallucination.
+ * Resolves user queries strictly against the verified portfolio knowledge base.
  */
 export function queryDeterministicAssistant(
   query: string,
@@ -158,7 +145,7 @@ export function queryDeterministicAssistant(
   for (const item of knowledge) {
     let score = 0;
     for (const kw of item.keywords) {
-      if (normalized.includes(kw)) {
+      if (normalized.includes(kw.toLowerCase())) {
         score += kw.length;
       }
     }
@@ -172,5 +159,9 @@ export function queryDeterministicAssistant(
     return bestMatch.answer;
   }
 
-  return `I only answer verified facts from Sam's engineering portfolio. Feel free to ask about our pricing tiers (₹1k micro-fixes to ₹25k MVPs), our same-day turnaround, or message Samarth directly on WhatsApp (+91 8550816706) or Telegram (@samarth_master_bot)!`;
+  return (
+    "I answer strictly from verified SAM CODES & Sam-CodesAI facts: SutraDB v5.5.0 (Rust + PyO3 hybrid search), " +
+    "TeleFlow (async Telegram lead intake), and the 3 Sam-CodesAI engineering tracks. " +
+    "Ask about SutraDB benchmarks, TeleFlow architecture, turnarounds, or start a brief at /contact."
+  );
 }
