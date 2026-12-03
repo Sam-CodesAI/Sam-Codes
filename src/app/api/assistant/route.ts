@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Tier 2: Gemini 2.5 Flash synthesis whenever GEMINI_API_KEY is available
+    // Tier 2: Gemini Flash synthesis whenever GEMINI_API_KEY is available
     if (geminiKey) {
       const contextChunks = buildGroundedContextChunks(query, mergedKb);
       const synthesized = await synthesizeGroundedAnswerWithGemini(
