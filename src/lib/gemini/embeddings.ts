@@ -129,7 +129,7 @@ export async function synthesizeGroundedAnswerWithGemini(
           ],
           generationConfig: {
             temperature: 0.2,
-            maxOutputTokens: 320,
+            maxOutputTokens: 1024,
           },
         }),
         signal: controller.signal,
