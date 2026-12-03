@@ -31,6 +31,7 @@ export default function AskSamAssistant({
   const { isOpen, closeAssistant, toggleAssistant } = useAskSam();
   const [inputValue, setInputValue] = useState("");
   const [retrievalEngine, setRetrievalEngine] = useState<string>("Grounded KB");
+  const [latencyMs, setLatencyMs] = useState<number | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
@@ -85,14 +86,21 @@ export default function AskSamAssistant({
 
       let answerText = "";
       let engine = "Grounded KB";
+      let latency: number | null = null;
 
       if (res.ok) {
         const data = (await res.json()) as {
           answer?: string;
           retrievalEngine?: string;
+          latencyMs?: number;
+          latency_ms?: number;
         };
         if (data.answer) answerText = data.answer;
         if (data.retrievalEngine) engine = data.retrievalEngine;
+        const measured = data.latencyMs ?? data.latency_ms;
+        if (typeof measured === "number" && measured > 0) {
+          latency = measured;
+        }
       }
 
       if (!answerText) {
@@ -100,6 +108,7 @@ export default function AskSamAssistant({
       }
 
       setRetrievalEngine(engine);
+      setLatencyMs(latency);
       setMessages((prev) => [
         ...prev,
         {
@@ -111,6 +120,7 @@ export default function AskSamAssistant({
     } catch {
       const fallbackAnswer = queryDeterministicAssistant(query, knowledge);
       setRetrievalEngine("Grounded KB");
+      setLatencyMs(null);
       setMessages((prev) => [
         ...prev,
         {
@@ -126,6 +136,7 @@ export default function AskSamAssistant({
 
   const handleResetChat = () => {
     setRetrievalEngine("Grounded KB");
+    setLatencyMs(null);
     setMessages([
       {
         id: "welcome",
@@ -254,7 +265,10 @@ export default function AskSamAssistant({
         <div className="px-4 py-1.5 border-t border-slate-400/15 bg-[#07090F] flex items-center justify-between text-[10px] font-mono text-[#94A3B8]">
           <div className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7]" />
-            <span>Engine: {retrievalEngine}</span>
+            <span>
+              Engine: {retrievalEngine}
+              {latencyMs !== null && latencyMs > 0 ? ` · ${latencyMs} ms` : ""}
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1">
