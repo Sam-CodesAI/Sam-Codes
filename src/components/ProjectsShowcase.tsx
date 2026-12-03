@@ -15,6 +15,7 @@ import {
 import { GitHubIcon } from "@/components/BrandIcons";
 import { projectsData, Project, ProjectLiveDestination } from "@/data/projects";
 import { ProjectPreviewFrame, ProjectSchematic } from "@/components/SystemSchematics";
+import TechReveal from "@/components/TechReveal";
 
 const EASE_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -95,7 +96,7 @@ export default function ProjectsShowcase({
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24 space-y-10">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-400/15">
+        <TechReveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-slate-400/15">
           <div className="space-y-2">
             <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#6EE7B7] font-semibold">
               FEATURED WORK
@@ -115,24 +116,24 @@ export default function ProjectsShowcase({
             <span>View All Projects</span>
             <ArrowUpRight size={14} className="text-[#6EE7B7]" />
           </Link>
-        </div>
+        </TechReveal>
 
         {/* 3D Inward-Tilted Coverflow Slider Stage */}
-        <div
-          className="relative"
-          onPointerDown={(e) => {
-            pointerStartX.current = e.clientX;
-          }}
-          onPointerUp={(e) => {
-            if (pointerStartX.current === null) return;
-            const delta = e.clientX - pointerStartX.current;
-            pointerStartX.current = null;
-            if (Math.abs(delta) > 48) {
-              if (delta < 0) goNext();
-              else goPrev();
-            }
-          }}
-        >
+        <TechReveal delay={0.08} className="relative">
+          <div
+            onPointerDown={(e) => {
+              pointerStartX.current = e.clientX;
+            }}
+            onPointerUp={(e) => {
+              if (pointerStartX.current === null) return;
+              const delta = e.clientX - pointerStartX.current;
+              pointerStartX.current = null;
+              if (Math.abs(delta) > 48) {
+                if (delta < 0) goNext();
+                else goPrev();
+              }
+            }}
+          >
           {/* Ambient Mint & Cyan Glow Above and Below Active Center Card */}
           <div
             aria-hidden="true"
@@ -158,11 +159,8 @@ export default function ProjectsShowcase({
               const isPopoverOpen = popoverSlug === project.slug;
 
               return (
-                <motion.article
+                <article
                   key={project.slug}
-                  layoutId={
-                    shouldReduceMotion ? undefined : `project-card-${project.slug}`
-                  }
                   onClick={() => {
                     if (isCenter) {
                       setPopoverSlug(null);
@@ -172,19 +170,17 @@ export default function ProjectsShowcase({
                       setActiveIndex(idx);
                     }
                   }}
-                  animate={{
-                    x: `${translateXPercent}%`,
-                    scale: isCenter ? 1 : 0.88,
-                    rotateY: shouldReduceMotion ? 0 : rotateY,
+                  style={{
+                    transform: isCenter
+                      ? "none"
+                      : shouldReduceMotion
+                        ? `translateX(${translateXPercent}%) scale(0.88)`
+                        : `translateX(${translateXPercent}%) scale(0.88) rotateY(${rotateY}deg)`,
                     opacity: isCenter ? 1 : isVisibleSide ? 0.62 : 0,
                     zIndex: isCenter ? 30 : isVisibleSide ? 15 : 0,
-                  }}
-                  transition={{ duration: 0.48, ease: EASE_OUT }}
-                  style={{
-                    transformStyle: "preserve-3d",
                     pointerEvents: isCenter || isVisibleSide ? "auto" : "none",
                   }}
-                  className={`absolute w-[92%] max-w-[440px] rounded-2xl bg-[#0E1320]/95 backdrop-blur-xl flex flex-col cursor-pointer transition-shadow ${
+                  className={`absolute w-[92%] max-w-[440px] rounded-2xl bg-[#0E1320] antialiased flex flex-col cursor-pointer transition-[transform,opacity,box-shadow,border-color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                     isCenter
                       ? "border border-[#6EE7B7]/45 shadow-[0_18px_55px_rgba(7,9,15,0.85),0_0_32px_rgba(110,231,183,0.12)]"
                       : "border border-slate-400/15 hidden md:flex hover:opacity-85"
@@ -355,7 +351,7 @@ export default function ProjectsShowcase({
                       )}
                     </div>
                   </div>
-                </motion.article>
+                </article>
               );
             })}
           </div>
@@ -403,6 +399,7 @@ export default function ProjectsShowcase({
             </button>
           </div>
         </div>
+        </TechReveal>
       </div>
 
       {/* Smooth Animated Project Detail Modal (layoutId morph) */}
@@ -420,14 +417,12 @@ export default function ProjectsShowcase({
             className="fixed inset-0 z-50 bg-[#07090F]/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
           >
             <motion.div
-              layoutId={
-                shouldReduceMotion
-                  ? undefined
-                  : `project-card-${selectedProject.slug}`
-              }
+              initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.96, y: 16 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.96, y: 12 }}
               onClick={(e) => e.stopPropagation()}
-              transition={{ duration: 0.38, ease: EASE_OUT }}
-              className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0E1320] border border-[#6EE7B7]/35 shadow-[0_24px_80px_rgba(0,0,0,0.85)] p-5 sm:p-8 space-y-6 my-auto"
+              transition={{ duration: 0.3, ease: EASE_OUT }}
+              className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0E1320] border border-[#6EE7B7]/35 shadow-[0_24px_80px_rgba(0,0,0,0.85)] p-5 sm:p-8 space-y-6 my-auto antialiased"
             >
               {/* Modal Header */}
               <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-400/15">

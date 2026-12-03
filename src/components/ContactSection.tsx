@@ -230,85 +230,89 @@ export default function ContactSection({ standalone = false }: { standalone?: bo
         {/* 2-Column Contact + Mail Drafter Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column: Direct Email, Call Booking & 6 Social Tiles */}
-          <TechReveal className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-5 space-y-4">
             {/* Copy Email Card */}
-            <SpotlightPanel className="p-5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#6EE7B7] font-bold">
-                  <Mail size={13} />
-                  <span>Direct Email</span>
-                </span>
-                <span className="text-[10px] font-mono text-[#94A3B8]">
-                  VERIFIED INBOX
-                </span>
-              </div>
-
-              <div className="text-sm sm:text-base font-mono font-bold text-[#F8FAFC] break-all">
-                {CONTACT_CONFIG.EMAIL_ADDRESS}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="h-9 px-3.5 rounded-lg bg-[#6EE7B7] hover:bg-[#5cd8a7] text-[#07090F] text-xs font-mono font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  {copiedEmail ? (
-                    <>
-                      <Check size={13} />
-                      <span>Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={13} />
-                      <span>Copy Email</span>
-                    </>
-                  )}
-                </button>
-
-                <a
-                  href={`mailto:${CONTACT_CONFIG.EMAIL_ADDRESS}?subject=${encodeURIComponent(
-                    "Project Brief — Sam-CodesAI"
-                  )}`}
-                  className="h-9 px-3.5 rounded-lg border border-slate-400/20 bg-[#07090F] hover:border-[#38BDF8]/50 text-xs font-mono text-[#F8FAFC] inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <span>Open Mail</span>
-                  <ArrowUpRight size={12} className="text-[#38BDF8]" />
-                </a>
-              </div>
-            </SpotlightPanel>
-
-            {/* Book 15-Min Call Card */}
-            <a
-              href={CONTACT_CONFIG.CAL_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="block group"
-            >
-              <SpotlightPanel className="p-5">
-                <div className="flex items-center justify-between gap-2.5">
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#38BDF8] font-bold">
-                      <Calendar size={13} />
-                      <span>Architecture Call</span>
-                    </div>
-                    <div className="text-xs sm:text-sm font-bold font-mono text-[#F8FAFC] whitespace-nowrap">
-                      {CONTACT_CONFIG.CAL_DISPLAY}
-                    </div>
-                    <p className="text-xs text-[#94A3B8]">
-                      Schedule a focused 15-minute technical &amp; scoping session.
-                    </p>
-                  </div>
-                  <span className="shrink-0 h-9 px-3 rounded-lg bg-[#07090F] border border-[#6EE7B7]/35 group-hover:bg-[#6EE7B7] text-[#6EE7B7] group-hover:text-[#07090F] text-xs font-mono font-bold inline-flex items-center gap-1 whitespace-nowrap transition-colors">
-                    <span>Book 15-Min Call</span>
-                    <ArrowUpRight size={13} />
+            <TechReveal delay={0}>
+              <SpotlightPanel className="p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#6EE7B7] font-bold">
+                    <Mail size={13} />
+                    <span>Direct Email</span>
+                  </span>
+                  <span className="text-[10px] font-mono text-[#94A3B8]">
+                    VERIFIED INBOX
                   </span>
                 </div>
+
+                <div className="text-sm sm:text-base font-mono font-bold text-[#F8FAFC] break-all">
+                  {CONTACT_CONFIG.EMAIL_ADDRESS}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className="h-9 px-3.5 rounded-lg bg-[#6EE7B7] hover:bg-[#5cd8a7] text-[#07090F] text-xs font-mono font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    {copiedEmail ? (
+                      <>
+                        <Check size={13} />
+                        <span>Copied!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={13} />
+                        <span>Copy Email</span>
+                      </>
+                    )}
+                  </button>
+
+                  <a
+                    href={`mailto:${CONTACT_CONFIG.EMAIL_ADDRESS}?subject=${encodeURIComponent(
+                      "Project Brief — Sam-CodesAI"
+                    )}`}
+                    className="h-9 px-3.5 rounded-lg border border-slate-400/20 bg-[#07090F] hover:border-[#38BDF8]/50 text-xs font-mono text-[#F8FAFC] inline-flex items-center gap-1.5 transition-colors"
+                  >
+                    <span>Open Mail</span>
+                    <ArrowUpRight size={12} className="text-[#38BDF8]" />
+                  </a>
+                </div>
               </SpotlightPanel>
-            </a>
+            </TechReveal>
+
+            {/* Book 15-Min Call Card */}
+            <TechReveal delay={0.06}>
+              <a
+                href={CONTACT_CONFIG.CAL_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="block group"
+              >
+                <SpotlightPanel className="p-5">
+                  <div className="flex items-center justify-between gap-2.5">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#38BDF8] font-bold">
+                        <Calendar size={13} />
+                        <span>Architecture Call</span>
+                      </div>
+                      <div className="text-xs sm:text-sm font-bold font-mono text-[#F8FAFC] whitespace-nowrap">
+                        {CONTACT_CONFIG.CAL_DISPLAY}
+                      </div>
+                      <p className="text-xs text-[#94A3B8]">
+                        Schedule a focused 15-minute technical &amp; scoping session.
+                      </p>
+                    </div>
+                    <span className="shrink-0 h-9 px-3 rounded-lg bg-[#07090F] border border-[#6EE7B7]/35 group-hover:bg-[#6EE7B7] text-[#6EE7B7] group-hover:text-[#07090F] text-xs font-mono font-bold inline-flex items-center gap-1 whitespace-nowrap transition-colors">
+                      <span>Book 15-Min Call</span>
+                      <ArrowUpRight size={13} />
+                    </span>
+                  </div>
+                </SpotlightPanel>
+              </a>
+            </TechReveal>
 
             {/* 6 Social Media Tiles */}
-            <div className="grid grid-cols-2 gap-3">
+            <TechReveal delay={0.12} className="grid grid-cols-2 gap-3">
               {SOCIAL_TILES.map((social) => {
                 const Icon = social.icon;
                 return (
@@ -340,11 +344,11 @@ export default function ContactSection({ standalone = false }: { standalone?: bo
                   </a>
                 );
               })}
-            </div>
-          </TechReveal>
+            </TechReveal>
+          </div>
 
           {/* Right Column: Brief Submission Form + Live Mail Drafting */}
-          <TechReveal delay={0.08} className="lg:col-span-7">
+          <TechReveal delay={0.12} className="lg:col-span-7">
             <SpotlightPanel className="p-6 sm:p-8 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-400/15">
                 <h3 className="text-lg font-bold text-[#F8FAFC]">

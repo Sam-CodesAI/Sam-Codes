@@ -93,25 +93,28 @@ export default function AboutSection() {
 
               {/* 2x2 Trait Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                {BUILDER_TRAITS.map((trait) => {
+                {BUILDER_TRAITS.map((trait, idx) => {
                   const Icon = trait.icon;
                   return (
-                    <div
+                    <TechReveal
                       key={trait.title}
-                      className="p-4 rounded-xl bg-[#07090F]/80 border border-slate-400/15 hover:border-[#6EE7B7]/35 transition-colors space-y-2"
+                      delay={idx * 0.06}
+                      className="h-full"
                     >
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-lg bg-[#6EE7B7]/10 border border-[#6EE7B7]/25 flex items-center justify-center text-[#6EE7B7]">
-                          <Icon size={15} />
-                        </span>
-                        <h3 className="text-sm font-semibold text-[#F8FAFC]">
-                          {trait.title}
-                        </h3>
+                      <div className="h-full p-4 rounded-xl bg-[#07090F]/80 border border-slate-400/15 hover:border-[#6EE7B7]/35 transition-colors space-y-2">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-8 h-8 rounded-lg bg-[#6EE7B7]/10 border border-[#6EE7B7]/25 flex items-center justify-center text-[#6EE7B7]">
+                            <Icon size={15} />
+                          </span>
+                          <h3 className="text-sm font-semibold text-[#F8FAFC]">
+                            {trait.title}
+                          </h3>
+                        </div>
+                        <p className="text-xs text-[#94A3B8] leading-relaxed">
+                          {trait.description}
+                        </p>
                       </div>
-                      <p className="text-xs text-[#94A3B8] leading-relaxed">
-                        {trait.description}
-                      </p>
-                    </div>
+                    </TechReveal>
                   );
                 })}
               </div>
