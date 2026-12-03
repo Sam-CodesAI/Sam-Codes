@@ -167,6 +167,54 @@ export const assistantKnowledgeBase: KnowledgeQnA[] = [
   },
 ];
 
+const PROTECTED_CORE_TOPICS = new Set([
+  "sutradb",
+  "teleflow",
+  "command center",
+  "telegram",
+  "services",
+  "capabilities",
+  "turnaround",
+  "timeline",
+  "contact",
+  "hire",
+  "sam",
+  "samarth",
+  "sam-codesai",
+  "stack",
+]);
+
+const STALE_MARKERS_RE =
+  /\b(5\.5\.0|2\.1\.0|0\.187|0\.417|332\s*\/\s*332|4,913|2,291|pinforge|vaniedge|aegis)\b/i;
+
+/**
+ * Merge authoritative code-owned knowledge with extra non-conflicting Supabase rows.
+ */
+export function mergeKnowledgeWithSupabase(
+  codeKb: KnowledgeQnA[],
+  supabaseKb: KnowledgeQnA[]
+): KnowledgeQnA[] {
+  const codeIds = new Set(codeKb.map((k) => k.id.toLowerCase()));
+  const codeQuestions = new Set(codeKb.map((k) => k.question.toLowerCase().trim()));
+
+  const extras: KnowledgeQnA[] = [];
+  for (const row of supabaseKb) {
+    if (!row?.question || !row?.answer) continue;
+    if (codeIds.has(row.id.toLowerCase())) continue;
+    if (codeQuestions.has(row.question.toLowerCase().trim())) continue;
+
+    const combinedText = `${row.id} ${row.question} ${row.keywords.join(" ")} ${row.answer}`;
+    if (STALE_MARKERS_RE.test(combinedText)) continue;
+
+    const rowKeywordsLower = row.keywords.map((k) => k.toLowerCase().trim());
+    if (rowKeywordsLower.some((kw) => PROTECTED_CORE_TOPICS.has(kw))) continue;
+
+    extras.push(row);
+  }
+
+  return [...codeKb, ...extras];
+}
+
 /**
  * Retrieve top matching KnowledgeQnA items ranked by keyword overlap score.
  */

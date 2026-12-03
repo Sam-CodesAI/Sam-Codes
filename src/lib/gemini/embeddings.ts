@@ -33,7 +33,10 @@ export async function embedTextWithGemini(
         signal: controller.signal,
       });
 
-      if (!res.ok) continue;
+      if (!res.ok) {
+        console.warn(`[AskSam Gemini] embedContent (${model}) returned HTTP ${res.status}`);
+        continue;
+      }
 
       const data = (await res.json()) as {
         embedding?: { values?: number[] };
@@ -42,8 +45,14 @@ export async function embedTextWithGemini(
       if (Array.isArray(values) && values.length > 0) {
         return values;
       }
-    } catch {
-      // Try next embedding model or return null on timeout
+    } catch (err) {
+      const reason =
+        err instanceof Error && err.name === "AbortError"
+          ? `timeout after ${timeoutMs}ms`
+          : err instanceof Error
+            ? err.name
+            : "network error";
+      console.warn(`[AskSam Gemini] embedContent (${model}) failed (${reason})`);
     } finally {
       clearTimeout(timer);
     }
@@ -56,7 +65,7 @@ export async function synthesizeGroundedAnswerWithGemini(
   query: string,
   chunks: string[],
   apiKey: string,
-  timeoutMs = 3500
+  timeoutMs = 4500
 ): Promise<string | null> {
   if (!apiKey || chunks.length === 0) return null;
 
@@ -64,8 +73,8 @@ export async function synthesizeGroundedAnswerWithGemini(
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   const contextBlock = chunks
-    .slice(0, 3)
-    .map((chunk, idx) => `[Chunk ${idx + 1}]\n${chunk}`)
+    .slice(0, 6)
+    .map((chunk, idx) => `[Context ${idx + 1}]\n${chunk}`)
     .join("\n\n");
 
   try {
@@ -82,9 +91,10 @@ export async function synthesizeGroundedAnswerWithGemini(
             {
               text:
                 "You are Ask Sam, the grounded technical assistant for Samarth Nimangre (SAM CODES / Sam-CodesAI). " +
-                "Respond in 2 to 4 crisp, conversational, accurate sentences using ONLY the verified context chunks below. " +
+                "Respond in 2 to 4 crisp, conversational, accurate sentences using ONLY the verified context blocks below. " +
+                "Synthesize multi-part questions cleanly across all relevant projects or capabilities. " +
                 "Never invent numbers, benchmarks, endpoints, pricing, or mention discontinued projects (PinForge-AI, VaniEdge, AegisAgent). " +
-                "If exact requested details are not in the context, state only what is verified and invite the user to /contact.",
+                "If requested details are absent from the context, state only what is verified and invite the user to /contact.",
             },
           ],
         },
@@ -100,13 +110,27 @@ export async function synthesizeGroundedAnswerWithGemini(
         ],
         generationConfig: {
           temperature: 0.2,
-          maxOutputTokens: 280,
+          maxOutputTokens: 320,
         },
       }),
       signal: controller.signal,
     });
 
-    if (!res.ok) return null;
+    if (!res.ok) {
+      let apiStatus = "";
+      try {
+        const errJson = (await res.json()) as {
+          error?: { status?: string; message?: string };
+        };
+        apiStatus = errJson?.error?.status || errJson?.error?.message?.slice(0, 120) || "";
+      } catch {
+        // Ignore parse failures
+      }
+      console.warn(
+        `[AskSam Gemini] generateContent HTTP ${res.status}${apiStatus ? `: ${apiStatus}` : ""}`
+      );
+      return null;
+    }
 
     const data = (await res.json()) as {
       candidates?: Array<{
@@ -115,8 +139,19 @@ export async function synthesizeGroundedAnswerWithGemini(
     };
 
     const text = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    return text || null;
-  } catch {
+    if (!text) {
+      console.warn("[AskSam Gemini] generateContent returned empty candidate text");
+      return null;
+    }
+    return text;
+  } catch (err) {
+    const reason =
+      err instanceof Error && err.name === "AbortError"
+        ? `timeout after ${timeoutMs}ms`
+        : err instanceof Error
+          ? err.name
+          : "network error";
+    console.warn(`[AskSam Gemini] generateContent failed (${reason})`);
     return null;
   } finally {
     clearTimeout(timer);

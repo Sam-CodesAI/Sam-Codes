@@ -186,11 +186,11 @@ export default function AskSamAssistant({
       onClick={(e) => {
         if (e.target === e.currentTarget) closeAssistant();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#07090F]/82 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#05070C]/85 backdrop-blur-md"
     >
-      <div className="relative w-full max-w-xl h-[min(620px,85dvh)] max-h-[85dvh] glass-panel border border-[#6EE7B7]/35 shadow-[0_0_45px_rgba(110,231,183,0.12)] rounded-2xl flex flex-col overflow-hidden">
+      <div className="relative w-full max-w-xl h-[min(620px,85dvh)] max-h-[85dvh] bg-[#0B0F1A] border border-[#6EE7B7]/35 shadow-[0_0_50px_rgba(0,0,0,0.85),0_0_32px_rgba(110,231,183,0.12)] rounded-2xl flex flex-col overflow-hidden">
         {/* Pinned Header */}
-        <div className="shrink-0 px-4 py-3 border-b border-slate-400/15 bg-[#07090F]/95 flex items-center justify-between gap-3">
+        <div className="shrink-0 px-4 py-3 border-b border-slate-400/15 bg-[#070A12] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <Terminal size={15} className="text-[#6EE7B7] shrink-0" />
             <span className="font-mono text-xs font-bold text-[#F8FAFC] tracking-wider">
@@ -225,7 +225,7 @@ export default function AskSamAssistant({
         {/* Independently Scrollable Message Stream */}
         <div
           ref={scrollContainerRef}
-          className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 bg-[#0E1320]/60"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 bg-[#0B0F1A]"
         >
           {messages.map((m) => (
             <div
@@ -241,7 +241,7 @@ export default function AskSamAssistant({
                 className={`max-w-[90%] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
                   m.sender === "user"
                     ? "bg-[#6EE7B7] text-[#07090F] font-semibold"
-                    : "bg-[#07090F]/95 border border-slate-400/15 text-[#F8FAFC]"
+                    : "bg-[#0E1422] border border-slate-400/15 text-[#F8FAFC]"
                 }`}
               >
                 {m.text}
@@ -257,13 +257,13 @@ export default function AskSamAssistant({
         </div>
 
         {/* Pinned Quick Prompt Chips */}
-        <div className="shrink-0 px-4 py-2 border-t border-slate-400/15 bg-[#07090F]/90 flex flex-wrap gap-1.5">
+        <div className="shrink-0 px-4 py-2 border-t border-slate-400/15 bg-[#070A12] flex flex-wrap gap-1.5">
           {DEFAULT_CHIPS.map((chip) => (
             <button
               key={chip}
               type="button"
               onClick={() => handleSend(chip)}
-              className="px-2.5 py-1 rounded-lg bg-[#0E1320] hover:border-[#6EE7B7]/50 border border-slate-400/20 text-[11px] font-mono text-[#94A3B8] hover:text-[#F8FAFC] transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-[#0E1422] hover:border-[#6EE7B7]/50 border border-slate-400/20 text-[11px] font-mono text-[#94A3B8] hover:text-[#F8FAFC] transition-colors cursor-pointer"
             >
               {chip}
             </button>
@@ -276,7 +276,7 @@ export default function AskSamAssistant({
             e.preventDefault();
             handleSend();
           }}
-          className="shrink-0 px-3 py-2.5 border-t border-slate-400/15 bg-[#0E1320]/95 flex items-center gap-2"
+          className="shrink-0 px-3 py-2.5 border-t border-slate-400/15 bg-[#0B0F1A] flex items-center gap-2"
         >
           <input
             ref={inputRef}
