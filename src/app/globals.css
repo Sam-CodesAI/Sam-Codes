@@ -4,36 +4,22 @@
 
 @layer base {
   :root {
-    --canvas: #F7F7F5;
-    --surface: #FFFFFF;
-    --surface-subtle: #EFEFE9;
-    --border: #E2E2DC;
-    --border-strong: #C9C9C0;
-    --text-primary: #111214;
-    --text-muted: #52525B;
-    --accent: #FF4D00;
-    --accent-hover: #E04400;
-    --status-dot: #16A34A;
-    color-scheme: light;
-  }
-
-  html.dark {
-    --canvas: #0B0C0E;
-    --surface: #141518;
-    --surface-subtle: #1B1D21;
-    --border: #26272B;
-    --border-strong: #3A3C42;
-    --text-primary: #F4F4F5;
-    --text-muted: #A1A1AA;
-    --accent: #FF5C1A;
-    --accent-hover: #FF7038;
-    --status-dot: #22C55E;
+    --canvas: #05070B;
+    --surface: #0B101B;
+    --surface-glass: rgba(11, 16, 27, 0.78);
+    --border: rgba(56, 189, 248, 0.16);
+    --border-strong: rgba(0, 229, 255, 0.38);
+    --text-primary: #F8FAFC;
+    --text-muted: #94A3B8;
+    --accent: #00E5FF;
+    --accent-violet: #7C3AED;
+    --status-dot: #10B981;
     color-scheme: dark;
   }
 
   html {
-    background-color: var(--canvas);
-    color: var(--text-primary);
+    background-color: #05070B;
+    color: #F8FAFC;
     font-family: 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     max-width: 100%;
@@ -41,13 +27,12 @@
   }
 
   body {
-    background-color: var(--canvas);
-    color: var(--text-primary);
+    background-color: #05070B;
+    color: #F8FAFC;
     min-height: 100vh;
     max-width: 100%;
     overflow-x: clip;
     position: relative;
-    transition: background-color 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   code, pre, kbd, .font-mono {
@@ -55,8 +40,8 @@
   }
 
   ::selection {
-    background: rgba(255, 77, 0, 0.18);
-    color: var(--text-primary);
+    background: rgba(0, 229, 255, 0.24);
+    color: #F8FAFC;
   }
 }
 
@@ -64,19 +49,84 @@
   font-variant-numeric: tabular-nums;
 }
 
-.swiss-transition {
-  transition-property: color, background-color, border-color, transform, opacity, box-shadow;
-  transition-duration: 240ms;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+/* Neo-Tokyo HUD Chamfer (10px cut on top-right and bottom-left corners) */
+.clip-chamfer {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 10px) 0,
+    100% 10px,
+    100% 100%,
+    10px 100%,
+    0 calc(100% - 10px)
+  );
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+/* Glass-carbon surface */
+.hud-panel {
+  background: rgba(11, 16, 27, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.16);
+}
+
+/* Pure-CSS subtle dot + hairline grid background */
+.hud-grid-bg {
+  background-image:
+    radial-gradient(rgba(0, 229, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(to right, rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+  background-size: 28px 28px, 84px 84px, 84px 84px;
+}
+
+/* Breathing cyan / plasma violet radial aurora */
+@keyframes auroraBreath {
+  0%, 100% {
+    opacity: 0.45;
+    transform: translate3d(0, 0, 0) scale(1);
   }
+  50% {
+    opacity: 0.72;
+    transform: translate3d(0, -12px, 0) scale(1.04);
+  }
+}
+
+.hud-aurora-cyan {
+  background: radial-gradient(circle, rgba(0, 229, 255, 0.14) 0%, rgba(0, 229, 255, 0) 68%);
+  animation: auroraBreath 10s ease-in-out infinite;
+}
+
+.hud-aurora-violet {
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.14) 0%, rgba(124, 58, 237, 0) 68%);
+  animation: auroraBreath 13s ease-in-out infinite reverse;
+}
+
+/* Animated SVG dataflow pulse */
+@keyframes dataFlow {
+  from {
+    stroke-dashoffset: 32;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.svg-data-flow {
+  stroke-dasharray: 6 10;
+  animation: dataFlow 1.8s linear infinite;
+}
+
+/* Boot scanline sweep */
+@keyframes scanSweep {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100vh);
+  }
+}
+
+.hud-scanline {
+  animation: scanSweep 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes fadeIn {
@@ -89,5 +139,14 @@
 }
 
 .animate-fade-in {
-  animation: fadeIn 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

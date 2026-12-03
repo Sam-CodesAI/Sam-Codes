@@ -123,13 +123,13 @@ export const projectsData: Project[] = [
       "Unifying embedded PyO3 execution and standalone server mode on top of one Rust NativeCollection eliminates behavioral drift between local prototyping and production gRPC/HTTP deployments.",
     metrics: [
       {
-        label: "Filtered P50 Latency",
+        label: "Filtered P50",
         value: "0.187 ms",
         type: "performance",
         evidenceNotes: "100K × 768d vectors · 4,913.9 QPS",
       },
       {
-        label: "Unfiltered P50 Latency",
+        label: "Unfiltered P50",
         value: "0.417 ms",
         type: "performance",
         evidenceNotes: "100K × 768d vectors · 2,291.2 QPS",
@@ -141,7 +141,7 @@ export const projectsData: Project[] = [
         evidenceNotes: "Verified across 100K × 768d filtered & unfiltered runs",
       },
       {
-        label: "Test & Chaos Suite",
+        label: "Test & Chaos",
         value: "332 / 332",
         type: "tests",
         evidenceNotes: "Plus 5/5 chaos tests incl. 3× SIGKILL WAL recovery",

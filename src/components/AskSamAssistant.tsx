@@ -42,7 +42,6 @@ export default function AskSamAssistant({
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  // Global Cmd+K / Ctrl+K command palette shortcut
   useEffect(() => {
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -146,17 +145,23 @@ export default function AskSamAssistant({
       onClick={(e) => {
         if (e.target === e.currentTarget) closeAssistant();
       }}
-      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 pt-12 sm:pt-4 bg-black/50 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 pt-12 sm:pt-4 bg-[#05070B]/80 backdrop-blur-md animate-fade-in"
     >
-      <div className="w-full max-w-xl h-[80vh] sm:h-[600px] rounded-xl bg-[var(--surface)] border border-[var(--border-strong)] shadow-2xl flex flex-col overflow-hidden">
-        {/* Command Palette Header */}
-        <div className="px-4 py-3 border-b border-[var(--border)] bg-[var(--canvas)] flex items-center justify-between gap-3">
+      <div className="relative w-full max-w-xl h-[80vh] sm:h-[600px] hud-panel border border-[#00E5FF]/35 shadow-[0_0_45px_rgba(0,229,255,0.14)] rounded-lg flex flex-col overflow-hidden">
+        {/* Precision HUD Corner Brackets */}
+        <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-[#00E5FF] z-20" />
+        <span aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-[#00E5FF] z-20" />
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-[#00E5FF] z-20" />
+        <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-[#00E5FF] z-20" />
+
+        {/* Header */}
+        <div className="px-4 py-3 border-b border-[#38BDF8]/20 bg-[#05070B]/90 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Terminal size={15} className="text-[var(--accent)] shrink-0" />
-            <span className="font-mono text-xs font-bold text-[var(--text-primary)] tracking-tight">
-              ASK SAM // COMMAND PALETTE
+            <Terminal size={15} className="text-[#00E5FF] shrink-0" />
+            <span className="font-mono text-xs font-bold text-[#F8FAFC] tracking-wider">
+              ASK SAM // COMMAND TERMINAL
             </span>
-            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-[var(--surface)] border border-[var(--border)] text-[var(--text-muted)]">
+            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-[#0B101B] border border-[#38BDF8]/25 text-[#94A3B8]">
               ⌘K
             </kbd>
           </div>
@@ -167,7 +172,7 @@ export default function AskSamAssistant({
               onClick={handleResetChat}
               title="Reset conversation"
               aria-label="Reset conversation"
-              className="h-8 w-8 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] flex items-center justify-center swiss-transition cursor-pointer"
+              className="h-8 w-8 rounded text-[#94A3B8] hover:text-[#00E5FF] hover:bg-[#38BDF8]/10 flex items-center justify-center transition-colors cursor-pointer"
             >
               <RotateCcw size={14} />
             </button>
@@ -175,7 +180,7 @@ export default function AskSamAssistant({
               type="button"
               onClick={closeAssistant}
               aria-label="Close assistant"
-              className="h-8 w-8 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] flex items-center justify-center swiss-transition cursor-pointer"
+              className="h-8 w-8 rounded text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#38BDF8]/10 flex items-center justify-center transition-colors cursor-pointer"
             >
               <X size={16} />
             </button>
@@ -183,17 +188,17 @@ export default function AskSamAssistant({
         </div>
 
         {/* Message Stream */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[var(--surface)]">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#0B101B]/60">
           {messages.map((m) => (
             <div
               key={m.id}
               className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[88%] px-3.5 py-2.5 rounded-lg text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+                className={`max-w-[88%] px-3.5 py-2.5 rounded-md text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
                   m.sender === "user"
-                    ? "bg-[var(--accent)] text-white font-medium"
-                    : "bg-[var(--canvas)] border border-[var(--border)] text-[var(--text-primary)]"
+                    ? "bg-[#00E5FF] text-[#05070B] font-semibold"
+                    : "bg-[#05070B]/90 border border-[#38BDF8]/20 text-[#F8FAFC]"
                 }`}
               >
                 {m.text}
@@ -202,7 +207,7 @@ export default function AskSamAssistant({
           ))}
 
           {isTyping && (
-            <div className="text-xs font-mono text-[var(--text-muted)] px-1">
+            <div className="text-xs font-mono text-[#00E5FF] px-1 animate-pulse">
               Querying grounded index...
             </div>
           )}
@@ -210,14 +215,14 @@ export default function AskSamAssistant({
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Wrapped Quick Prompt Chips (zero clipping / zero horizontal scrollbar) */}
-        <div className="px-4 py-2.5 border-t border-[var(--border)] bg-[var(--canvas)] flex flex-wrap gap-1.5">
+        {/* Wrapped Quick Prompt Chips (zero clipping) */}
+        <div className="px-4 py-2.5 border-t border-[#38BDF8]/20 bg-[#05070B]/85 flex flex-wrap gap-1.5">
           {DEFAULT_CHIPS.map((chip) => (
             <button
               key={chip}
               type="button"
               onClick={() => handleSend(chip)}
-              className="px-2.5 py-1 rounded-md bg-[var(--surface)] hover:border-[var(--accent)] border border-[var(--border)] text-[11px] font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] swiss-transition cursor-pointer"
+              className="px-2.5 py-1 rounded bg-[#0B101B] hover:border-[#00E5FF] border border-[#38BDF8]/20 text-[11px] font-mono text-[#94A3B8] hover:text-[#F8FAFC] transition-colors cursor-pointer"
             >
               {chip}
             </button>
@@ -230,7 +235,7 @@ export default function AskSamAssistant({
             e.preventDefault();
             handleSend();
           }}
-          className="px-3 py-2.5 border-t border-[var(--border)] bg-[var(--surface)] flex items-center gap-2"
+          className="px-3 py-2.5 border-t border-[#38BDF8]/20 bg-[#0B101B]/95 flex items-center gap-2"
         >
           <input
             ref={inputRef}
@@ -238,23 +243,23 @@ export default function AskSamAssistant({
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
             placeholder="Ask about SutraDB v5.5.0, TeleFlow, or hiring Sam-CodesAI..."
-            className="flex-1 h-10 px-3 rounded-md bg-[var(--canvas)] border border-[var(--border)] text-xs sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] swiss-transition"
+            className="flex-1 h-10 px-3 rounded bg-[#05070B] border border-[#38BDF8]/20 text-xs sm:text-sm text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#00E5FF] transition-colors"
           />
           <button
             type="submit"
             disabled={!inputValue.trim() || isTyping}
             aria-label="Send question"
-            className="h-10 px-3.5 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 disabled:pointer-events-none text-white text-xs font-mono font-semibold flex items-center gap-1.5 swiss-transition cursor-pointer"
+            className="h-10 px-4 clip-chamfer bg-[#00E5FF] hover:bg-[#38BDF8] disabled:opacity-40 disabled:pointer-events-none text-[#05070B] text-xs font-mono font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Send size={14} />
             <span className="hidden sm:inline">Ask</span>
           </button>
         </form>
 
-        {/* Subtle Command Palette Footer showing Retrieval Engine */}
-        <div className="px-4 py-1.5 border-t border-[var(--border)] bg-[var(--canvas)] flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
+        {/* Telemetry Footer */}
+        <div className="px-4 py-1.5 border-t border-[#38BDF8]/20 bg-[#05070B] flex items-center justify-between text-[10px] font-mono text-[#94A3B8]">
           <div className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-dot)]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
             <span>Engine: {retrievalEngine}</span>
           </div>
           <div className="flex items-center gap-2">

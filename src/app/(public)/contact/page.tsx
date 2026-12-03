@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import SpotlightPanel from "@/components/SpotlightPanel";
 import {
   Mail,
   Send,
@@ -13,6 +14,7 @@ import {
   AlertCircle,
   Loader2,
   ChevronDown,
+  Calendar,
 } from "lucide-react";
 
 const EMAIL_ADDRESS = "samarthknimangre@gmail.com";
@@ -20,6 +22,7 @@ const TELEGRAM_HANDLE = "@Samarth1306";
 const TELEGRAM_URL = "https://t.me/Samarth1306";
 const GITHUB_URL = "https://github.com/Sam-CodesAI";
 const FREELANCER_URL = "https://www.freelancer.com/u/samcodesai";
+const CAL_URL = "https://cal.com/sam-codesai/15min";
 
 export default function ContactPortalPage() {
   const [formState, setFormState] = useState({
@@ -82,89 +85,118 @@ export default function ContactPortalPage() {
   };
 
   return (
-    <div className="bg-[var(--canvas)] text-[var(--text-primary)] py-10 sm:py-16 px-4 sm:px-6">
+    <div className="py-10 sm:py-16 px-4 sm:px-6 text-[#F8FAFC]">
       <div className="max-w-6xl mx-auto space-y-8">
         {/* Top Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-md border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-xs font-mono text-[var(--text-primary)] swiss-transition"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded border border-[#38BDF8]/25 bg-[#0B101B] hover:border-[#00E5FF] text-xs font-mono text-[#F8FAFC] transition-colors"
           >
-            <ArrowLeft size={14} className="text-[var(--accent)]" />
+            <ArrowLeft size={14} className="text-[#00E5FF]" />
             <span>Back to Portfolio</span>
           </Link>
 
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--surface)] text-[11px] font-mono text-[var(--text-muted)]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-dot)]" />
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[#38BDF8]/25 bg-[#0B101B] text-[11px] font-mono text-[#94A3B8]">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
             <span>Sam-CodesAI // Direct Intake</span>
           </span>
         </div>
 
         {/* Header */}
-        <div className="space-y-3 pb-6 border-b border-[var(--border)]">
-          <div className="text-xs font-mono uppercase tracking-widest text-[var(--accent)] font-semibold">
-            PROJECT BRIEF // START A BUILD
+        <div className="space-y-3 pb-6 border-b border-[#38BDF8]/16">
+          <div className="text-xs font-mono uppercase tracking-widest text-[#00E5FF] font-semibold">
+            04 // コンタクト — START A BRIEF
           </div>
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[var(--text-primary)]">
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#F8FAFC]">
             Start a Conversation
           </h1>
-          <p className="text-sm sm:text-base text-[var(--text-muted)] max-w-2xl leading-relaxed">
-            Direct engineering collaboration with Samarth Nimangre under SAM CODES &amp; Sam-CodesAI. Submit a specification below or reach out on Telegram, Gmail, GitHub, or Freelancer.
+          <p className="text-sm sm:text-base text-[#94A3B8] max-w-2xl leading-relaxed">
+            Direct engineering collaboration with Samarth Nimangre under SAM CODES &amp; Sam-CodesAI. Submit a specification below, book a 15-minute call, or connect on Telegram, Gmail, GitHub, or Freelancer.
           </p>
         </div>
 
-        {/* 2-Column Swiss Blueprint Layout */}
+        {/* 2-Column Neo-Tokyo HUD Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left Column: Direct Channels */}
+          {/* Left Column: Direct Channels + Book 15-Min Call */}
           <div className="lg:col-span-5 space-y-4">
+            <a
+              href={CAL_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="block group"
+            >
+              <SpotlightPanel showBrackets className="p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-[11px] font-mono text-[#00E5FF] font-bold uppercase">
+                      <Calendar size={13} />
+                      <span>Book 15-Min Call</span>
+                    </div>
+                    <div className="text-base font-bold font-mono text-[#F8FAFC]">
+                      cal.com/sam-codesai/15min
+                    </div>
+                    <p className="text-xs text-[#94A3B8]">
+                      Schedule a focused architecture &amp; scoping session.
+                    </p>
+                  </div>
+                  <span className="px-3 py-1.5 clip-chamfer bg-[#00E5FF] group-hover:bg-[#38BDF8] text-[#05070B] text-[11px] font-mono font-bold shrink-0 transition-colors">
+                    Book ↗
+                  </span>
+                </div>
+              </SpotlightPanel>
+            </a>
+
             <a
               href={TELEGRAM_URL}
               target="_blank"
               rel="noreferrer"
-              className="block rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] p-5 swiss-transition group"
+              className="block group"
             >
-              <div className="flex items-center justify-between">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--accent)] font-bold uppercase">
-                    <Send size={13} />
-                    <span>Direct Telegram</span>
+              <SpotlightPanel className="p-5">
+                <div className="flex items-center justify-between">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 text-[11px] font-mono text-[#00E5FF] font-bold uppercase">
+                      <Send size={13} />
+                      <span>Direct Telegram</span>
+                    </div>
+                    <div className="text-base font-bold font-mono text-[#F8FAFC]">
+                      {TELEGRAM_HANDLE}
+                    </div>
+                    <p className="text-xs text-[#94A3B8]">
+                      Fastest line for technical scoping &amp; quick questions.
+                    </p>
                   </div>
-                  <div className="text-base font-bold font-mono text-[var(--text-primary)]">
-                    {TELEGRAM_HANDLE}
-                  </div>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    Fastest channel for technical scoping &amp; quick questions.
-                  </p>
+                  <ArrowUpRight size={16} className="text-[#94A3B8] group-hover:text-[#00E5FF] transition-colors" />
                 </div>
-                <ArrowUpRight size={16} className="text-[var(--text-muted)] group-hover:text-[var(--accent)] swiss-transition" />
-              </div>
+              </SpotlightPanel>
             </a>
 
-            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5 space-y-3">
-              <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--accent)] font-bold uppercase">
+            <SpotlightPanel className="p-5 space-y-3">
+              <div className="flex items-center gap-2 text-[11px] font-mono text-[#00E5FF] font-bold uppercase">
                 <Mail size={13} />
                 <span>Direct Gmail</span>
               </div>
-              <div className="text-sm sm:text-base font-bold font-mono text-[var(--text-primary)] break-all">
+              <div className="text-sm sm:text-base font-bold font-mono text-[#F8FAFC] break-all">
                 {EMAIL_ADDRESS}
               </div>
               <div className="flex flex-wrap items-center gap-2 pt-1">
                 <a
                   href={`mailto:${EMAIL_ADDRESS}?subject=${encodeURIComponent("Project Brief — Sam-CodesAI")}`}
-                  className="px-3 py-1.5 rounded-md bg-[var(--canvas)] border border-[var(--border)] hover:border-[var(--border-strong)] text-xs font-mono text-[var(--text-primary)] inline-flex items-center gap-1.5 swiss-transition"
+                  className="px-3 py-1.5 rounded bg-[#05070B] border border-[#38BDF8]/25 hover:border-[#00E5FF] text-xs font-mono text-[#F8FAFC] inline-flex items-center gap-1.5 transition-colors"
                 >
                   <span>Open Mail</span>
-                  <ArrowUpRight size={12} />
+                  <ArrowUpRight size={12} className="text-[#00E5FF]" />
                 </a>
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="px-3 py-1.5 rounded-md bg-[var(--canvas)] border border-[var(--border)] hover:border-[var(--border-strong)] text-xs font-mono text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 swiss-transition cursor-pointer"
+                  className="px-3 py-1.5 rounded bg-[#05070B] border border-[#38BDF8]/25 hover:border-[#00E5FF] text-xs font-mono text-[#94A3B8] hover:text-[#F8FAFC] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   {copiedEmail ? (
                     <>
-                      <Check size={12} className="text-[var(--status-dot)]" />
-                      <span>Copied</span>
+                      <Check size={12} className="text-[#10B981]" />
+                      <span className="text-[#10B981]">Copied</span>
                     </>
                   ) : (
                     <>
@@ -174,88 +206,102 @@ export default function ContactPortalPage() {
                   )}
                 </button>
               </div>
-            </div>
+            </SpotlightPanel>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-between rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] p-5 swiss-transition group"
-              >
-                <div>
-                  <div className="text-[11px] font-mono text-[var(--text-muted)] uppercase">
-                    GitHub Organization
+              <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="block group">
+                <SpotlightPanel className="p-5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-[11px] font-mono text-[#94A3B8] uppercase">
+                        GitHub Organization
+                      </div>
+                      <div className="text-sm font-bold font-mono text-[#F8FAFC] mt-0.5">
+                        Sam-CodesAI
+                      </div>
+                    </div>
+                    <ArrowUpRight size={16} className="text-[#94A3B8] group-hover:text-[#00E5FF] transition-colors" />
                   </div>
-                  <div className="text-sm font-bold font-mono text-[var(--text-primary)] mt-0.5">
-                    Sam-CodesAI
-                  </div>
-                </div>
-                <ArrowUpRight size={16} className="text-[var(--text-muted)] group-hover:text-[var(--accent)] swiss-transition" />
+                </SpotlightPanel>
               </a>
 
-              <a
-                href={FREELANCER_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-between rounded-lg border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] p-5 swiss-transition group"
-              >
-                <div>
-                  <div className="text-[11px] font-mono text-[var(--text-muted)] uppercase">
-                    Freelancer Profile
+              <a href={FREELANCER_URL} target="_blank" rel="noreferrer" className="block group">
+                <SpotlightPanel className="p-5">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-[11px] font-mono text-[#94A3B8] uppercase">
+                        Freelancer Profile
+                      </div>
+                      <div className="text-sm font-bold font-mono text-[#F8FAFC] mt-0.5">
+                        freelancer.com/u/samcodesai
+                      </div>
+                    </div>
+                    <ArrowUpRight size={16} className="text-[#94A3B8] group-hover:text-[#00E5FF] transition-colors" />
                   </div>
-                  <div className="text-sm font-bold font-mono text-[var(--text-primary)] mt-0.5">
-                    freelancer.com/u/samcodesai
-                  </div>
-                </div>
-                <ArrowUpRight size={16} className="text-[var(--text-muted)] group-hover:text-[var(--accent)] swiss-transition" />
+                </SpotlightPanel>
               </a>
             </div>
           </div>
 
           {/* Right Column: Brief Submission Form */}
-          <div className="lg:col-span-7 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--border)]">
-              <h2 className="text-lg font-bold text-[var(--text-primary)]">
+          <div className="lg:col-span-7 relative hud-panel rounded-lg p-6 sm:p-8 space-y-6">
+            <span aria-hidden="true" className="pointer-events-none absolute -top-px -left-px w-3 h-3 border-t-2 border-l-2 border-[#00E5FF]" />
+            <span aria-hidden="true" className="pointer-events-none absolute -top-px -right-px w-3 h-3 border-t-2 border-r-2 border-[#00E5FF]" />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -left-px w-3 h-3 border-b-2 border-l-2 border-[#00E5FF]" />
+            <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px w-3 h-3 border-b-2 border-r-2 border-[#00E5FF]" />
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#38BDF8]/16">
+              <h2 className="text-lg font-bold text-[#F8FAFC]">
                 Submit Project Brief
               </h2>
-              <span className="text-[11px] font-mono text-[var(--text-muted)]">
+              <span className="text-[11px] font-mono text-[#00E5FF]">
                 LOGGED TO COMMAND CENTER
               </span>
             </div>
 
             {isSubmitted ? (
-              <div className="p-6 sm:p-8 rounded-md border border-[var(--border)] bg-[var(--canvas)] text-center space-y-4">
-                <div className="w-11 h-11 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--status-dot)] flex items-center justify-center mx-auto">
+              <div className="p-6 sm:p-8 rounded border border-[#10B981]/30 bg-[#05070B]/90 text-center space-y-4">
+                <div className="w-11 h-11 rounded-full bg-[#10B981]/10 border border-[#10B981]/30 text-[#10B981] flex items-center justify-center mx-auto">
                   <CheckCircle2 size={22} />
                 </div>
-                <h3 className="text-xl font-bold text-[var(--text-primary)]">
+                <h3 className="text-xl font-bold text-[#F8FAFC]">
                   Brief Received
                 </h3>
-                <p className="text-xs sm:text-sm text-[var(--text-muted)] max-w-md mx-auto leading-relaxed">
-                  Thank you, <strong className="text-[var(--text-primary)]">{formState.name}</strong>. Your specification has been saved and routed to Samarth. Expect a reply at{" "}
-                  <span className="font-mono text-[var(--accent)]">{formState.email}</span>.
+                <p className="text-xs sm:text-sm text-[#94A3B8] max-w-md mx-auto leading-relaxed">
+                  Thank you, <strong className="text-[#F8FAFC]">{formState.name}</strong>. Your specification has been saved and routed to Samarth. Expect a reply at{" "}
+                  <span className="font-mono text-[#00E5FF]">{formState.email}</span>.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsSubmitted(false);
-                    setFormState({
-                      name: "",
-                      email: "",
-                      service: "AI Agents & Intake Automation",
-                      message: "",
-                    });
-                  }}
-                  className="px-5 py-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--surface)] text-xs font-mono font-semibold text-[var(--text-primary)] hover:border-[var(--text-primary)] swiss-transition cursor-pointer"
-                >
-                  Send Another Brief
-                </button>
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                  <a
+                    href={CAL_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="h-10 px-5 clip-chamfer bg-[#00E5FF] hover:bg-[#38BDF8] text-[#05070B] text-xs font-mono font-bold inline-flex items-center gap-2 transition-colors"
+                  >
+                    <Calendar size={14} />
+                    <span>Book 15-Min Call</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsSubmitted(false);
+                      setFormState({
+                        name: "",
+                        email: "",
+                        service: "AI Agents & Intake Automation",
+                        message: "",
+                      });
+                    }}
+                    className="h-10 px-5 rounded border border-[#38BDF8]/25 bg-[#0B101B] text-xs font-mono font-semibold text-[#F8FAFC] hover:border-[#00E5FF] transition-colors cursor-pointer"
+                  >
+                    Send Another Brief
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleFormSubmit} className="space-y-5">
                 {submissionError && (
-                  <div className="p-3.5 rounded-md bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs font-mono flex items-center gap-2.5">
+                  <div className="p-3.5 rounded bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-mono flex items-center gap-2.5">
                     <AlertCircle size={15} className="shrink-0" />
                     <span>{submissionError}</span>
                   </div>
@@ -274,7 +320,7 @@ export default function ContactPortalPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label htmlFor="name" className="block text-[11px] font-mono uppercase text-[var(--text-muted)] mb-1.5">
+                    <label htmlFor="name" className="block text-[11px] font-mono uppercase text-[#94A3B8] mb-1.5">
                       Name or Company
                     </label>
                     <input
@@ -284,12 +330,12 @@ export default function ContactPortalPage() {
                       placeholder="e.g. Alex Vance"
                       value={formState.name}
                       onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                      className="w-full h-11 px-3.5 rounded-md bg-[var(--canvas)] border border-[var(--border)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] swiss-transition"
+                      className="w-full h-11 px-3.5 rounded bg-[#05070B] border border-[#38BDF8]/20 text-[#F8FAFC] placeholder:text-[#94A3B8]/60 text-xs sm:text-sm focus:outline-none focus:border-[#00E5FF] transition-colors"
                     />
                   </div>
 
                   <div>
-                    <label htmlFor="email" className="block text-[11px] font-mono uppercase text-[var(--text-muted)] mb-1.5">
+                    <label htmlFor="email" className="block text-[11px] font-mono uppercase text-[#94A3B8] mb-1.5">
                       Email Address
                     </label>
                     <input
@@ -299,13 +345,13 @@ export default function ContactPortalPage() {
                       placeholder="alex@company.com"
                       value={formState.email}
                       onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                      className="w-full h-11 px-3.5 rounded-md bg-[var(--canvas)] border border-[var(--border)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] swiss-transition"
+                      className="w-full h-11 px-3.5 rounded bg-[#05070B] border border-[#38BDF8]/20 text-[#F8FAFC] placeholder:text-[#94A3B8]/60 text-xs sm:text-sm focus:outline-none focus:border-[#00E5FF] transition-colors"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="service" className="block text-[11px] font-mono uppercase text-[var(--text-muted)] mb-1.5">
+                  <label htmlFor="service" className="block text-[11px] font-mono uppercase text-[#94A3B8] mb-1.5">
                     Engineering Track
                   </label>
                   <div className="relative">
@@ -313,7 +359,7 @@ export default function ContactPortalPage() {
                       id="service"
                       value={formState.service}
                       onChange={(e) => setFormState({ ...formState, service: e.target.value })}
-                      className="w-full h-11 appearance-none pl-3.5 pr-10 rounded-md bg-[var(--canvas)] border border-[var(--border)] text-[var(--text-primary)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] swiss-transition cursor-pointer"
+                      className="w-full h-11 appearance-none pl-3.5 pr-10 rounded bg-[#05070B] border border-[#38BDF8]/20 text-[#F8FAFC] text-xs sm:text-sm focus:outline-none focus:border-[#00E5FF] transition-colors cursor-pointer"
                     >
                       <option value="AI Agents & Intake Automation">
                         01 // AI Agents &amp; Intake Automation (24–48h)
@@ -331,13 +377,13 @@ export default function ContactPortalPage() {
                     <ChevronDown
                       size={16}
                       aria-hidden="true"
-                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+                      className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#00E5FF]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="message" className="block text-[11px] font-mono uppercase text-[var(--text-muted)] mb-1.5">
+                  <label htmlFor="message" className="block text-[11px] font-mono uppercase text-[#94A3B8] mb-1.5">
                     Specification &amp; Timeline
                   </label>
                   <textarea
@@ -347,14 +393,14 @@ export default function ContactPortalPage() {
                     placeholder="Describe the system requirements, target outcome, timeline, and existing stack..."
                     value={formState.message}
                     onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                    className="w-full p-3.5 rounded-md bg-[var(--canvas)] border border-[var(--border)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] text-xs sm:text-sm focus:outline-none focus:border-[var(--accent)] swiss-transition resize-none"
+                    className="w-full p-3.5 rounded bg-[#05070B] border border-[#38BDF8]/20 text-[#F8FAFC] placeholder:text-[#94A3B8]/60 text-xs sm:text-sm focus:outline-none focus:border-[#00E5FF] transition-colors resize-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full h-11 px-6 rounded-md bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white font-mono font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 swiss-transition cursor-pointer disabled:opacity-60"
+                  className="w-full h-11 px-6 clip-chamfer bg-[#00E5FF] hover:bg-[#38BDF8] text-[#05070B] font-mono font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>

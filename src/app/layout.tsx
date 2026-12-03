@@ -56,10 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F7F5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0C0E" },
-  ],
+  themeColor: "#05070B",
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
@@ -107,24 +104,20 @@ const jsonLd = {
   ],
 };
 
-// Blocking inline script prevents any light/dark hydration flicker on first paint.
-const THEME_INIT_SCRIPT = `(function(){try{var t=localStorage.getItem('sam-codes-theme');if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark">
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen antialiased overflow-x-clip">
+      <body className="min-h-screen bg-[#05070B] text-[#F8FAFC] antialiased overflow-x-clip">
         {children}
       </body>
     </html>
