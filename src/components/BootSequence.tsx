@@ -4,29 +4,26 @@ import React, { useEffect, useState, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "motion/react";
 
 const BOOT_STORAGE_KEY = "sam_codes_booted";
-const BOOT_DURATION_MS = 900;
+const SHUTTER_EASE: [number, number, number, number] = [0.83, 0, 0.17, 1];
 
 export default function BootSequence() {
-  const [active, setActive] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const rafRef = useRef<number | null>(null);
-  const dismissedRef = useRef(false);
+  const [phase, setPhase] = useState<"idle" | "unmask" | "split" | "done">("idle");
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const clearAllTimers = useCallback(() => {
+    for (const t of timersRef.current) clearTimeout(t);
+    timersRef.current = [];
+  }, []);
 
   const finishBoot = useCallback(() => {
-    if (dismissedRef.current) return;
-    dismissedRef.current = true;
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
+    clearAllTimers();
     try {
       sessionStorage.setItem(BOOT_STORAGE_KEY, "true");
     } catch {
-      // Ignore storage restrictions
+      // Ignore storage errors in restricted contexts
     }
-    setProgress(100);
-    setActive(false);
-  }, []);
+    setPhase("done");
+  }, [clearAllTimers]);
 
   useEffect(() => {
     try {
@@ -41,108 +38,114 @@ export default function BootSequence() {
       try {
         sessionStorage.setItem(BOOT_STORAGE_KEY, "true");
       } catch {
-        // Ignore storage restrictions
+        // Ignore storage errors
       }
       return;
     }
 
-    setActive(true);
-    const start = performance.now();
+    setPhase("unmask");
 
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const pct = Math.min(100, Math.round((elapsed / BOOT_DURATION_MS) * 100));
-      setProgress(pct);
-      if (elapsed < BOOT_DURATION_MS) {
-        rafRef.current = requestAnimationFrame(tick);
-      } else {
-        setTimeout(() => finishBoot(), 150);
-      }
-    };
+    const tSplit = setTimeout(() => setPhase("split"), 500);
+    const tDone = setTimeout(() => finishBoot(), 950);
+    const tFailSafe = setTimeout(() => finishBoot(), 1250);
+    timersRef.current = [tSplit, tDone, tFailSafe];
 
-    rafRef.current = requestAnimationFrame(tick);
-
-    const onKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         finishBoot();
       }
     };
-    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDownWrapper);
 
-    const failSafe = setTimeout(() => finishBoot(), 1350);
+    function onKeyDownWrapper(e: KeyboardEvent) {
+      handleKeyDown(e);
+    }
 
     return () => {
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      clearTimeout(failSafe);
-      window.removeEventListener("keydown", onKeyDown);
+      clearAllTimers();
+      window.removeEventListener("keydown", onKeyDownWrapper);
     };
-  }, [finishBoot]);
+  }, [finishBoot, clearAllTimers]);
+
+  const isVisible = phase === "unmask" || phase === "split";
+  const isSplitting = phase === "split";
 
   return (
     <AnimatePresence>
-      {active && (
+      {isVisible && (
         <motion.div
+          key="sam-codes-boot-shutter"
           role="dialog"
-          aria-label="SAM CODES System Boot Sequence"
+          aria-label="SAM CODES intro reveal"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-50 bg-[#05070B] flex items-center justify-center p-6 select-none overflow-hidden"
+          exit={{ opacity: 0, transition: { duration: 0.08 } }}
+          className={`fixed inset-0 z-50 select-none overflow-hidden ${
+            isSplitting ? "pointer-events-none" : "pointer-events-auto"
+          }`}
         >
-          {/* Subtle grid backdrop */}
-          <div aria-hidden="true" className="absolute inset-0 hud-grid-bg opacity-60 pointer-events-none" />
+          {/* Top Shutter Panel */}
+          <motion.div
+            initial={{ y: "0%" }}
+            animate={{ y: isSplitting ? "-100%" : "0%" }}
+            transition={{ duration: 0.42, ease: SHUTTER_EASE }}
+            className="absolute inset-x-0 top-0 h-1/2 bg-[#07090F] flex items-end justify-center overflow-hidden border-b border-[#6EE7B7]/20"
+          >
+            <div className="overflow-hidden pb-3">
+              <motion.div
+                initial={{ y: "105%" }}
+                animate={{ y: "0%" }}
+                transition={{ duration: 0.34, delay: 0.06, ease: SHUTTER_EASE }}
+                className="font-mono text-xl sm:text-2xl font-bold tracking-[0.22em] text-[#F8FAFC] uppercase"
+              >
+                SAM CODES
+              </motion.div>
+            </div>
+          </motion.div>
 
-          {/* Razor-thin cyan horizontal scanline sweep */}
-          <div
+          {/* Bottom Shutter Panel */}
+          <motion.div
+            initial={{ y: "0%" }}
+            animate={{ y: isSplitting ? "100%" : "0%" }}
+            transition={{ duration: 0.42, ease: SHUTTER_EASE }}
+            className="absolute inset-x-0 bottom-0 h-1/2 bg-[#07090F] flex items-start justify-center overflow-hidden border-t border-[#6EE7B7]/20"
+          >
+            <div className="overflow-hidden pt-3">
+              <motion.div
+                initial={{ y: "-105%" }}
+                animate={{ y: "0%" }}
+                transition={{ duration: 0.34, delay: 0.06, ease: SHUTTER_EASE }}
+                className="font-sans text-sm sm:text-base font-medium tracking-[0.14em] text-[#6EE7B7]"
+              >
+                Samarth Nimangre
+              </motion.div>
+            </div>
+          </motion.div>
+
+          {/* Center 1px Expanding Ice Mint Hairline */}
+          <motion.div
             aria-hidden="true"
-            className="hud-scanline pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#00E5FF] to-transparent shadow-[0_0_18px_#00E5FF]"
+            initial={{ scaleX: 0, opacity: 1 }}
+            animate={{
+              scaleX: 1,
+              opacity: isSplitting ? 0 : 1,
+            }}
+            transition={{
+              scaleX: { duration: 0.36, ease: SHUTTER_EASE },
+              opacity: { duration: 0.16 },
+            }}
+            className="pointer-events-none absolute left-0 right-0 top-1/2 -translate-y-1/2 h-px origin-center bg-gradient-to-r from-transparent via-[#6EE7B7] to-transparent shadow-[0_0_16px_rgba(110,231,183,0.75)]"
           />
 
-          {/* Central HUD Boot Module */}
-          <div className="relative w-full max-w-md hud-panel p-6 sm:p-8 space-y-5">
-            {/* Precision HUD Corner Brackets */}
-            <span aria-hidden="true" className="pointer-events-none absolute -top-px -left-px w-3 h-3 border-t-2 border-l-2 border-[#00E5FF]" />
-            <span aria-hidden="true" className="pointer-events-none absolute -top-px -right-px w-3 h-3 border-t-2 border-r-2 border-[#00E5FF]" />
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -left-px w-3 h-3 border-b-2 border-l-2 border-[#00E5FF]" />
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-px -right-px w-3 h-3 border-b-2 border-r-2 border-[#00E5FF]" />
-
-            <div className="flex items-center justify-between text-[11px] font-mono text-[#94A3B8]">
-              <span className="inline-flex items-center gap-2 text-[#F8FAFC] font-bold tracking-wider">
-                <span className="w-2 h-2 rounded-full bg-[#00E5FF] shadow-[0_0_8px_#00E5FF]" />
-                SAM CODES // サム・コーズ
-              </span>
-              <button
-                type="button"
-                onClick={finishBoot}
-                className="text-[10px] font-mono px-2 py-0.5 border border-[#38BDF8]/25 hover:border-[#00E5FF] text-[#94A3B8] hover:text-[#F8FAFC] transition-colors cursor-pointer"
-              >
-                SKIP [ESC]
-              </button>
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between font-mono">
-                <span className="text-xs text-[#00E5FF] tracking-widest">
-                  SYS.BOOT // NEURAL_BLUEPRINT
-                </span>
-                <span className="text-xl font-bold text-[#F8FAFC] tabular-nums">
-                  {String(progress).padStart(2, "0")}%
-                </span>
-              </div>
-
-              <div className="w-full h-1 bg-[#05070B] border border-[#38BDF8]/20 overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-[#00E5FF] to-[#7C3AED] transition-all duration-75"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between text-[10px] font-mono text-[#94A3B8]">
-              <span>SAM-CODESAI // RUNTIME READY</span>
-              <span className="text-[#10B981]">● VERIFIED</span>
-            </div>
-          </div>
+          {/* Subtle ESC Skip Button */}
+          {!isSplitting && (
+            <button
+              type="button"
+              onClick={finishBoot}
+              className="absolute top-5 right-5 z-20 px-2.5 py-1 rounded-md border border-slate-400/20 bg-[#0E1320]/80 text-[11px] font-mono text-[#94A3B8] hover:text-[#F8FAFC] hover:border-[#6EE7B7]/40 transition-colors cursor-pointer"
+            >
+              Skip [ESC]
+            </button>
+          )}
         </motion.div>
       )}
     </AnimatePresence>

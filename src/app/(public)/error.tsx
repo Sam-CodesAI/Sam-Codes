@@ -17,8 +17,8 @@ export default function PublicErrorBoundary({
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-16 text-[#F8FAFC]">
-      <div className="max-w-md w-full p-8 hud-panel rounded-lg text-center space-y-5">
-        <div className="w-11 h-11 rounded border border-[#38BDF8]/25 bg-[#05070B] text-[#00E5FF] flex items-center justify-center mx-auto">
+      <div className="max-w-md w-full p-8 glass-panel rounded-2xl text-center space-y-5">
+        <div className="w-11 h-11 rounded-xl border border-[#6EE7B7]/30 bg-[#07090F] text-[#6EE7B7] flex items-center justify-center mx-auto">
           <AlertTriangle size={20} />
         </div>
 
@@ -33,7 +33,7 @@ export default function PublicErrorBoundary({
           <button
             type="button"
             onClick={() => reset()}
-            className="w-full sm:flex-1 h-10 px-4 clip-chamfer bg-[#00E5FF] hover:bg-[#38BDF8] text-[#05070B] font-mono text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full sm:flex-1 h-10 px-4 rounded-xl bg-[#6EE7B7] hover:bg-[#5cd8a7] text-[#07090F] font-mono text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <RotateCcw size={14} />
             <span>Try Again</span>
@@ -41,7 +41,7 @@ export default function PublicErrorBoundary({
 
           <Link
             href="/"
-            className="w-full sm:flex-1 h-10 px-4 rounded border border-[#38BDF8]/25 bg-[#05070B] text-[#F8FAFC] font-mono text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+            className="w-full sm:flex-1 h-10 px-4 rounded-xl border border-slate-400/20 bg-[#07090F] text-[#F8FAFC] font-mono text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
           >
             <Home size={14} />
             <span>Return Home</span>

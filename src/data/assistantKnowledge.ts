@@ -26,35 +26,42 @@ export const assistantKnowledgeBase: KnowledgeQnA[] = [
     ],
     category: "ABOUT",
     answer:
-      "Samarth Nimangre (SAM CODES) is a Systems & AI Engineer building sub-millisecond search infrastructure and autonomous intake pipelines. SAM CODES is his personal developer identity, and Sam-CodesAI is his AI lab and engineering studio (github.com/Sam-CodesAI · freelancer.com/u/samcodesai).",
+      `Samarth Nimangre (SAM CODES) is an independent Systems & AI Engineer building search infrastructure and autonomous intake pipelines. SAM CODES is his personal developer identity, and Sam-CodesAI is his AI lab and studio (${CONTACT_CONFIG.GITHUB_URL} · ${CONTACT_CONFIG.FREELANCER_URL}).`,
   },
   {
-    id: "sutradb-v550",
-    question: "Tell me about SutraDB v5.5.0 and its benchmarks.",
+    id: "sutradb-v561",
+    question: "Tell me about SutraDB v5.6.1 and its benchmarks.",
     keywords: [
       "sutradb",
       "vector",
       "rust",
       "pyo3",
+      "napi",
+      "npm",
+      "pypi",
+      "crates",
+      "chromadb",
       "hnsw",
       "bm25",
+      "colbert",
       "roaringbitmap",
       "wal",
       "swb1",
       "benchmark",
       "latency",
-      "qps",
-      "recall",
+      "262",
       "simd",
-      "avx",
+      "workbench",
     ],
     category: "PORTFOLIO",
     answer:
-      "SutraDB v5.5.0 is a hybrid vector & lexical search engine built on a unified native Rust core (NativeCollection) with PyO3 ABI3 Python bindings, AVX-512F/AVX2+FMA/ARM NEON SIMD kernels, flat dense HNSW + RoaringBitmap filtering, SQ8/BQ/PQ quantization with mmap eviction, lock-free BM25 + WAND, SWB1 binary WAL, and standalone sutradb-server (gRPC + HTTP, RBAC, Prometheus).\n\nVerified 100K×768d benchmarks: 0.187 ms P50 filtered (4,913.9 QPS), 0.417 ms P50 unfiltered (2,291.2 QPS), 100% Recall@10, 332/332 passing tests, and 5/5 chaos stress tests (including 3× SIGKILL WAL recovery). Repo: https://github.com/Sam-CodesAI/SutraDB",
+      "SutraDB v5.6.1 (MIT) is a security-hardened trifecta hybrid vector engine built on a unified Rust core (NativeCollection), distributed natively on PyPI (sutradb-core==5.6.1 via PyO3 ABI3), npm (sutradb-core via napi-rs + zero-dep SutraClient), and crates.io.\n\n" +
+      "It combines MmapVectorStorage (SQ8/BQ/PQ), AVX-512F/AVX2+FMA/ARM NEON SIMD kernels, flat dense HNSW + RoaringBitmap filtering, BM25 + WAND + ColBERT, SWB1 binary WAL + SUTRAIDX v2, sutra> CLI, and sutradb-server (Tonic gRPC, HTTP, embedded /ui & /dashboard workbench, constant-time RBAC, CSP/Slowloris hardening).\n\n" +
+      "Verified same-host 100K×768d bake-off vs. chromadb==1.5.9: 0.183 ms vs. 48.018 ms 1%-filtered P50 (262× faster), 0.398 ms vs. 1.961 ms unfiltered P50 (4.9× faster), 96.6 ms vs. 511.7 ms cold start (5.3× faster), 41.71 s vs. 77.80 s build, 334.8 MiB disk, and 349/349 passing tests (103 Rust + 240 Python + 6 Node.js, 0 Clippy warnings). Repo: https://github.com/Sam-CodesAI/SutraDB",
   },
   {
     id: "teleflow-engine",
-    question: "What is TeleFlow?",
+    question: "What is TeleFlow v2.0.0?",
     keywords: [
       "teleflow",
       "telegram",
@@ -63,36 +70,64 @@ export const assistantKnowledgeBase: KnowledgeQnA[] = [
       "crm",
       "qualifier",
       "webhook",
+      "hmac",
       "bot",
-      "guardrail",
+      "docker",
+      "fsm",
+      "cal.com",
     ],
     category: "PORTFOLIO",
     answer:
-      "TeleFlow is an asynchronous Telegram AI lead qualification and edge CRM intake engine. It verifies webhooks, enforces deterministic guardrails against fabricated claims, extracts structured project briefs across turns into PostgreSQL, and sends real-time alerts to the operator. Repo: https://github.com/Sam-CodesAI/teleflow-agent",
+      "TeleFlow v2.0.0 is an autonomous Telegram lead qualification & edge CRM router built with TypeScript 5.6 + Node 22 (zero-bloat: only @supabase/supabase-js + native fetch).\n\n" +
+      "It runs a 4-phase deterministic FSM (INITIAL → DISCOVERY → QUALIFICATION → CONFIRMED) with Gemini 2.5 Flash + SutraDB RAG and deterministic fallback, enforces Supabase RLS, sends signed HMAC-SHA256 lead.qualified webhooks (X-Teleflow-Signature), triggers operator alerts, and links straight to Cal.com booking.\n\n" +
+      "Verified telemetry: ~240 ms turn latency, < 20 ms callback ACK, < 95 MB multi-stage Docker image (~38 MB RSS), and 37/37 passing tests. Repo: https://github.com/Sam-CodesAI/teleflow-agent",
+  },
+  {
+    id: "command-center",
+    question: "What is the SAM CODES Command Center?",
+    keywords: [
+      "command center",
+      "admin",
+      "supabase",
+      "tables",
+      "csrf",
+      "proxy",
+      "portfolio",
+      "backup",
+      "calendar",
+      "booking",
+    ],
+    category: "PORTFOLIO",
+    answer:
+      "SAM CODES Command Center (v2.0.0) powers sam-codes.vercel.app. Built on Next.js 16 App Router, React 19, and strict TypeScript, it orchestrates 17 Supabase PostgreSQL tables (14 Command Center tables + 3 ecosystem tables) with Row-Level Security, signed session + same-host Origin CSRF enforcement in src/proxy.ts, sliding-window rate limiters, SHA-256 JSON backups, Telegram + Cal.com API v2 booking automation, and the 2-tier Ask Sam RAG assistant (SutraClient SUTRADB_URL → Grounded KB). Repo: https://github.com/Sam-CodesAI/Sam-Codes",
   },
   {
     id: "what-does-sam-build",
-    question: "What systems and services does Sam-CodesAI offer?",
+    question: "What expertise and services does Sam-CodesAI offer?",
     keywords: [
       "build",
       "service",
       "services",
+      "expertise",
+      "capabilities",
       "offer",
       "help",
-      "capabilities",
       "what",
       "rag",
       "mvp",
       "web",
       "search",
       "backend",
+      "devops",
+      "docker",
     ],
     category: "SERVICES",
     answer:
-      "Sam-CodesAI delivers across 3 core tracks:\n" +
-      "01 // AI Agents & Intake Automation (24–48h turnaround): Telegram/WhatsApp qualifiers, RAG assistants, CRM webhooks.\n" +
-      "02 // Production Web Apps & Rapid MVPs (3–7 days): Next.js App Router, strict TypeScript, Supabase auth & PostgreSQL.\n" +
-      "03 // Custom Search, RAG & Backend Systems (Custom scope): Hybrid vector/BM25 search, FastAPI/Rust APIs, RBAC & telemetry.",
+      "Sam-CodesAI delivers across 4 core engineering capabilities:\n" +
+      "• AI Agents & Autonomous Workflows (24–48h): Deterministic FSM qualifiers, Gemini/SutraDB RAG, signed HMAC CRM webhooks, and Cal.com scheduling.\n" +
+      "• Search & Core Backend Systems (Custom Scope): Hybrid vector/BM25 retrieval across Rust, PyO3 ABI3, and Node.js napi-rs plus gRPC/HTTP APIs.\n" +
+      "• Full-Stack Web Platforms (3–7 Days): Next.js 16 App Router, React 19, strict TypeScript, Supabase RLS, and Vercel deployment.\n" +
+      "• DevOps, Containers & Automation (24–72h): Multi-stage Docker images, GitHub Actions multi-ecosystem releases, and SHA-256 operational automation.",
   },
   {
     id: "turnaround-and-scope",
@@ -100,32 +135,35 @@ export const assistantKnowledgeBase: KnowledgeQnA[] = [
     keywords: ["timeline", "turnaround", "fast", "how long", "price", "pricing", "cost", "scope", "quote"],
     category: "TIMELINE",
     answer:
-      "Turnarounds map cleanly to each engineering track:\n" +
-      "• AI Agents & Intake Automation: 24–48h turnaround.\n" +
-      "• Production Web Apps & Rapid MVPs: 3–7 days.\n" +
-      "• Custom Search, RAG & Backend Systems: Custom scope based on throughput, persistence, and API requirements.\n\n" +
-      "Submit a brief at /contact or hire directly on Freelancer (https://www.freelancer.com/u/samcodesai).",
+      "Turnarounds map cleanly to scope:\n" +
+      "• AI Agents & Autonomous Workflows: 24–48h turnaround.\n" +
+      "• Full-Stack Web Platforms: 3–7 days.\n" +
+      "• DevOps, Containers & Automation: 24–72h.\n" +
+      "• Search & Core Backend Systems: Scoped to throughput, persistence, and API specs.\n\n" +
+      `Submit a brief on /contact, book a 15-min call (${CONTACT_CONFIG.CAL_URL}), or hire via Freelancer (${CONTACT_CONFIG.FREELANCER_URL}).`,
   },
   {
     id: "tech-stack",
     question: "What is Sam's core technical stack?",
-    keywords: ["stack", "tech", "rust", "python", "nextjs", "typescript", "supabase", "grpc", "postgres"],
+    keywords: ["stack", "tech", "rust", "python", "nextjs", "typescript", "supabase", "grpc", "postgres", "fastapi"],
     category: "SERVICES",
     answer:
-      "Core stack: Rust (NativeCollection, PyO3 ABI3, SIMD), Python (FastAPI, Pytest), TypeScript, Next.js App Router, React, Tailwind CSS, Supabase PostgreSQL, gRPC/HTTP APIs, and deterministic AI workflow orchestration.",
+      "Core stack: Rust (NativeCollection, PyO3 ABI3, napi-rs, SIMD), Python (FastAPI, Pytest), TypeScript, Node.js, Next.js 16 App Router, React 19, Tailwind CSS, Supabase PostgreSQL (RLS), Tonic gRPC / HTTP APIs, Docker, and GitHub Actions.",
   },
   {
     id: "how-to-hire-or-contact",
     question: "How can I contact or hire Samarth?",
-    keywords: ["work", "hire", "contact", "reach", "freelancer", "email", "gmail", "telegram", "github", "brief"],
+    keywords: ["work", "hire", "contact", "reach", "freelancer", "email", "gmail", "telegram", "github", "brief", "instagram", "cal"],
     category: "CONTACT",
     answer:
       `You can start a project brief or reach Samarth directly via:\n` +
-      `• Project Brief Form: /contact\n` +
-      `• Freelancer: https://www.freelancer.com/u/samcodesai\n` +
+      `• Project Brief & Mail Drafter: /contact\n` +
+      `• 15-Min Call: ${CONTACT_CONFIG.CAL_URL}\n` +
+      `• Freelancer: ${CONTACT_CONFIG.FREELANCER_URL}\n` +
       `• Telegram: ${CONTACT_CONFIG.TELEGRAM_PERSONAL_HANDLE} (${CONTACT_CONFIG.TELEGRAM_PERSONAL_URL})\n` +
       `• Email: ${CONTACT_CONFIG.EMAIL_ADDRESS}\n` +
-      `• GitHub: https://github.com/Sam-CodesAI`,
+      `• X / Instagram: ${CONTACT_CONFIG.X_HANDLE} · ${CONTACT_CONFIG.INSTAGRAM_HANDLE}\n` +
+      `• GitHub: ${CONTACT_CONFIG.GITHUB_URL}`,
   },
 ];
 
@@ -160,8 +198,8 @@ export function queryDeterministicAssistant(
   }
 
   return (
-    "I answer strictly from verified SAM CODES & Sam-CodesAI facts: SutraDB v5.5.0 (Rust + PyO3 hybrid search), " +
-    "TeleFlow (async Telegram lead intake), and the 3 Sam-CodesAI engineering tracks. " +
-    "Ask about SutraDB benchmarks, TeleFlow architecture, turnarounds, or start a brief at /contact."
+    "I answer strictly from verified SAM CODES & Sam-CodesAI facts: SutraDB v5.6.1 (Rust + PyO3 + napi-rs, 262× faster filtered search vs. ChromaDB), " +
+    "TeleFlow v2.0.0 (deterministic Telegram qualification), SAM CODES Command Center (Next.js 16 + 17-table Supabase OS), and core engineering capabilities. " +
+    "Ask about benchmarks, architecture, timelines, or start a brief on /contact."
   );
 }

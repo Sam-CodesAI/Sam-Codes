@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Tier 1: Optional live SutraDB v5.5.0 retrieval when SUTRADB_URL is configured
+    // Tier 1: Optional live SutraDB v5.6.1 retrieval when SUTRADB_URL is configured
     const sutraUrl = process.env.SUTRADB_URL;
     if (sutraUrl) {
       try {
@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
           if (top.score >= 0.40 && top.text) {
             return NextResponse.json({
               answer: top.text,
-              retrievalEngine: "SutraDB v5.5.0",
+              retrievalEngine: "SutraDB v5.6.1",
               source: "sutradb",
               confidence: top.score,
               latency_ms: queryResult.latency_ms ?? 0,

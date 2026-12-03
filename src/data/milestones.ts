@@ -10,58 +10,37 @@ export interface Milestone {
 
 /**
  * Milestones Data
- * Ready to receive achievements, hackathons, open source milestones, and recognitions as they occur.
- * The Milestone section in the UI dynamically renders only when real milestone entries exist.
+ * Synced to verified Sam-CodesAI releases and deployments.
  */
 export const milestonesData: Milestone[] = [
   {
     id: "milestone-sutradb",
     category: "OPEN SOURCE",
-    title: "SutraDB: High-Performance Hybrid Vector Search Engine (PyPI Release v2.1.0)",
-    organizationOrEvent: "PyPI / Open Source Release",
-    date: "September 2026",
+    title: "SutraDB v5.6.1: Security-Hardened Trifecta Release (PyPI, npm, crates.io)",
+    organizationOrEvent: "GitHub / PyPI / npm / crates.io",
+    date: "November 2026",
     description:
-      "Engineered and published sutradb-core on PyPI. Combines pure Python SIMD BLAS dense search (<0.4ms P50 latency), BM25Okapi lexical inverted indexing, IVF-Flat clustering, and Reciprocal Rank Fusion with 100% test coverage.",
-    url: "https://pypi.org/project/sutradb-core/",
+      "Shipped unified Rust NativeCollection core with PyO3 ABI3, Node.js napi-rs bindings, embedded /ui & /dashboard workbench, and 349/349 passing tests. Achieved 0.183 ms 1%-filtered P50 (262× faster than chromadb==1.5.9) on 100K×768d.",
+    url: "https://github.com/Sam-CodesAI/SutraDB",
   },
   {
     id: "milestone-teleflow",
     category: "OPEN SOURCE",
-    title: "Teleflow Agent: Autonomous Conversational Lead Qualification Engine",
+    title: "TeleFlow v2.0.0: Autonomous Telegram Intake & CRM Webhook Agent",
     organizationOrEvent: "GitHub / Open Source Release",
-    date: "September 2026",
+    date: "October 2026",
     description:
-      "Engineered and shipped a 24/7 serverless Telegram qualification agent achieving sub-300ms turn latency with deterministic 4-phase state machine and Gemini fallback cascades.",
+      "Delivered zero-bloat TypeScript 5.6 + Node 22 lead qualifier (~240 ms turn latency, <20 ms ACK, <95 MB Docker image, 37/37 tests) with Gemini 2.5 Flash + SutraDB RAG, HMAC-SHA256 webhooks, Supabase RLS, and Cal.com scheduling.",
     url: "https://github.com/Sam-CodesAI/teleflow-agent",
   },
   {
     id: "milestone-command-center",
     category: "PROJECTS",
-    title: "SAM CODES Administrative Command Center & Platform Hardening",
+    title: "SAM CODES Command Center v2.0.0 & Autonomous Client OS",
     organizationOrEvent: "Production Platform",
-    date: "September 2026",
+    date: "December 2026",
     description:
-      "Architected Next.js 16 administrative hub managing 14 Supabase PostgreSQL tables with zero-trust Row-Level Security, sliding-window rate limiters, and automated SHA-256 JSON backups.",
-    url: "https://sam-codes.vercel.app/admin",
-  },
-  {
-    id: "milestone-recommendation-engine",
-    category: "PROJECTS",
-    title: "Hybrid E-Commerce Recommendation Engine with Cold-Start Mitigation",
-    organizationOrEvent: "Machine Learning Engineering Capstone",
-    date: "August 2026",
-    description:
-      "Delivered an end-to-end hybrid recommendation system that dynamically overcomes cold-start data sparsity using Bayesian average rating smoothing and TF-IDF cosine similarity.",
-    url: "https://github.com/Sam-CodesAI",
-  },
-  {
-    id: "milestone-b2b-scrapers",
-    category: "PROJECTS",
-    title: "Automated B2B Lead Generation & Multi-Channel Outreach Pipelines",
-    organizationOrEvent: "Production Systems",
-    date: "July 2026",
-    description:
-      "Constructed resilient web scraping infrastructure with Apollo API queries, Playwright automation, Google Sheets OAuth 2.0 sync, and multi-channel bot alerts.",
+      "Engineered Next.js 16 + React 19 portfolio and client OS backed by 17 Supabase PostgreSQL tables with RLS, signed CSRF edge proxy, Cal.com API v2 booking bot, SHA-256 backups, and 2-tier SutraDB Ask Sam RAG.",
     url: "https://sam-codes.vercel.app",
   },
 ];

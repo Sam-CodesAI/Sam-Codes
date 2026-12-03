@@ -1,8 +1,10 @@
 import React from "react";
 import Hero from "@/components/Hero";
-import LabSection from "@/components/LabSection";
+import TechWave from "@/components/TechWave";
 import AboutSection from "@/components/AboutSection";
-import ServicesSection from "@/components/ServicesSection";
+import ProjectsShowcase from "@/components/ProjectsShowcase";
+import ExpertiseSection from "@/components/ExpertiseSection";
+import ContactSection from "@/components/ContactSection";
 import { projectsData } from "@/data/projects";
 import { servicesData } from "@/data/services";
 
@@ -10,9 +12,11 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <LabSection projects={projectsData} />
+      <TechWave />
       <AboutSection />
-      <ServicesSection services={servicesData} />
+      <ProjectsShowcase projects={projectsData} />
+      <ExpertiseSection services={servicesData} />
+      <ContactSection />
     </>
   );
 }

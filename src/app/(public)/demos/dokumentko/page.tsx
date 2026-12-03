@@ -220,7 +220,7 @@ import DokumentkoCheckoutModal from "./DokumentkoCheckoutModal";
               </div>
 
               <a
-                href="mailto:samarthsr200@gmail.com?subject=Dokumentko%20Checkout%20Source%20Code"
+                href="mailto:samarthknimangre@gmail.com?subject=Dokumentko%20Checkout%20Source%20Code"
                 className="w-full py-3 rounded-xl border border-white/20 hover:border-white/40 text-center text-xs font-semibold text-white transition-all flex items-center justify-center gap-2"
               >
                 <Mail className="w-4 h-4" /> Request Source File (.tsx)

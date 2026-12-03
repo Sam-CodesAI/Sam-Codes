@@ -528,7 +528,8 @@ export async function executeAgentTurn(
         `• Timeline: ${session.leadDraft.timeline}\n` +
         `• Reference ID: #${inquiryCreated.id.slice(-6)}\n\n` +
         `Samarth personally reviews all requirements and will follow up with you within 24 hours with an architectural blueprint.\n\n` +
-        `📅 Lock in a 15-minute architecture slot directly on his live calendar: ${CONTACT_CONFIG.CAL_URL}\n\n` +
+        `📅 Lock in a 15-minute architecture slot directly on his live calendar: ${CONTACT_CONFIG.CAL_URL}\n` +
+        `💬 Or message Samarth directly on Telegram: ${CONTACT_CONFIG.TELEGRAM_PERSONAL_HANDLE} (${CONTACT_CONFIG.TELEGRAM_PERSONAL_URL})\n\n` +
         `If you have any additional links, repos, or documents, feel free to send them here anytime!`;
       break;
     }

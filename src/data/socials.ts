@@ -11,7 +11,7 @@ export interface SocialLink {
 
 /**
  * Centralized Contact & Socials Configuration
- * Update these constants whenever handles, URLs, or email addresses change.
+ * Single source of truth consumed across public pages, Telegram agent, and Admin Command Center.
  */
 export const CONTACT_CONFIG = {
   // Telegram - 24/7 AI Bot and Personal DM
@@ -20,13 +20,14 @@ export const CONTACT_CONFIG = {
   TELEGRAM_PERSONAL_URL: "https://t.me/Samarth1306",
   TELEGRAM_PERSONAL_HANDLE: "@Samarth1306",
 
-  INSTAGRAM_URL: "https://www.instagram.com/samarth.buildss/",
-  INSTAGRAM_HANDLE: "@samarth.buildss",
+  INSTAGRAM_URL: "https://www.instagram.com/sam.codes.ai",
+  INSTAGRAM_HANDLE: "@sam.codes.ai",
 
   LINKEDIN_URL: "https://www.linkedin.com/in/sam-codesai",
+  LINKEDIN_HANDLE: "sam-codesai",
   LINKEDIN_LABEL: "Samarth Nimangre",
 
-  // X (Twitter) URL & Handle — unified developer brand
+  // X (Twitter) URL & Handle
   X_URL: "https://x.com/Sam_CodeAI",
   X_HANDLE: "@Sam_CodeAI",
 
@@ -39,9 +40,10 @@ export const CONTACT_CONFIG = {
   FREELANCER_URL: "https://www.freelancer.com/u/samcodesai",
   FREELANCER_HANDLE: "samcodesai",
 
-  // Direct Architecture & Scoping Chat
-  CAL_URL: "https://t.me/Samarth1306",
-  CAL_LABEL: "Direct Scoping Chat (Telegram)",
+  // Cal.com 15-Min Architecture & Scoping Booking
+  CAL_URL: "https://cal.com/sam-codesai/15min",
+  CAL_DISPLAY: "cal.com/sam-codesai/15min",
+  CAL_LABEL: "Book 15-Min Call",
 
   // Primary contact email address
   EMAIL_ADDRESS: "samarthknimangre@gmail.com",
@@ -50,14 +52,7 @@ export const CONTACT_CONFIG = {
 };
 
 /**
- * Contact pathways ordered by priority:
- * 1. Telegram (24/7 AI Qualifier)
- * 2. Instagram (Top Preference for DMs)
- * 3. LinkedIn (Professional Engagements)
- * 4. X (Twitter - Tech Discussions)
- * 5. GitHub (Open Source Repositories)
- * 6. Reddit (Builder Community)
- * 7. Email (Formal Proposals & RFPs)
+ * Contact pathways ordered by priority
  */
 export const socialsData: SocialLink[] = [
   {
@@ -77,8 +72,8 @@ export const socialsData: SocialLink[] = [
     ariaLabel: "Message Sam on Instagram",
     iconName: "Instagram",
     directActionLabel: "DM on Instagram",
-    priorityBadge: "Top Preference",
-    description: "Fastest response for project chats, ideas, and quick questions",
+    priorityBadge: "Direct DM",
+    description: "Build updates, quick project chats, and creator community",
   },
   {
     platform: "LinkedIn",
@@ -88,7 +83,7 @@ export const socialsData: SocialLink[] = [
     iconName: "Linkedin",
     directActionLabel: "Connect on LinkedIn",
     priorityBadge: "Professional",
-    description: "For client engagements, academic discussions, and professional network",
+    description: "For client engagements, technical leadership, and professional network",
   },
   {
     platform: "X (Twitter)",
@@ -96,9 +91,9 @@ export const socialsData: SocialLink[] = [
     handleOrLabel: CONTACT_CONFIG.X_HANDLE,
     ariaLabel: "Message Sam on X (Twitter)",
     iconName: "Twitter",
-    directActionLabel: "Send a DM on X",
+    directActionLabel: "Follow on X",
     priorityBadge: "Tech & Builds",
-    description: "Tech discussions, daily build progress, and direct messaging",
+    description: "Engineering notes, benchmarks, and direct messaging",
   },
   {
     platform: "GitHub",
@@ -108,15 +103,15 @@ export const socialsData: SocialLink[] = [
     iconName: "Github",
     directActionLabel: "View Repositories",
     priorityBadge: "Open Source",
-    description: "Production code repositories, agentic workflows, and verified benchmarks",
+    description: "Production repositories, SutraDB core, and autonomous workflow agents",
   },
   {
     platform: "Reddit",
     url: CONTACT_CONFIG.REDDIT_URL,
     handleOrLabel: CONTACT_CONFIG.REDDIT_HANDLE,
-    ariaLabel: "Message Sam on Reddit",
+    ariaLabel: "View Sam on Reddit",
     iconName: "Reddit",
-    directActionLabel: "Chat on Reddit",
+    directActionLabel: "Profile on Reddit",
     description: "Builder community, discussions, and open-source feedback",
   },
   {

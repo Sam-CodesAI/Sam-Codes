@@ -17,11 +17,11 @@ export default function PublicLayout({
       <AnalyticsTracker />
       <BootSequence />
 
-      {/* Lightweight Pure-CSS Neo-Tokyo Grid + Ambient Cyan/Violet Aurora */}
+      {/* Lightweight Pure-CSS Midnight Indigo Grid + Soft Ice Mint / Glacier Cyan Glow */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute inset-0 hud-grid-bg opacity-70" />
-        <div className="absolute -top-40 left-[8%] w-[520px] h-[520px] rounded-full hud-aurora-cyan blur-3xl" />
-        <div className="absolute top-[38%] -right-32 w-[480px] h-[480px] rounded-full hud-aurora-violet blur-3xl" />
+        <div className="absolute inset-0 midnight-grid-bg opacity-70" />
+        <div className="absolute -top-40 left-[10%] w-[520px] h-[520px] rounded-full aurora-mint blur-3xl" />
+        <div className="absolute top-[42%] -right-28 w-[480px] h-[480px] rounded-full aurora-cyan blur-3xl" />
       </div>
 
       <div className="relative z-10 min-h-screen flex flex-col text-[#F8FAFC]">

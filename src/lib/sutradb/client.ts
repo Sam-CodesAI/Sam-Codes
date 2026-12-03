@@ -1,6 +1,6 @@
 /**
- * SutraDB Zero-Dependency TypeScript Client (v2.0.0)
- * Communicates with the SutraDB ASGI server over HTTP/1.1 and HTTP/2 with
+ * SutraDB Zero-Dependency TypeScript Client (v5.6.1)
+ * Communicates with the standalone sutradb-server over HTTP/1.1 and HTTP/2 with
  * timeout protection, health probes, and full hybrid search query execution.
  */
 

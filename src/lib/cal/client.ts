@@ -41,7 +41,7 @@ export interface CreateBookingResponse {
 }
 
 function getCalApiKey(): string {
-  return process.env.CAL_API_KEY || "cal_live_9ad33a40a44716de51ca94c10fea8134";
+  return process.env.CAL_API_KEY || "";
 }
 
 /**
