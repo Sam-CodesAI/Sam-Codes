@@ -76,22 +76,25 @@ export async function synthesizeGroundedAnswerWithGemini(
   query: string,
   chunks: string[],
   apiKey: string,
-  timeoutMs = 4500
+  timeoutMs = 8000
 ): Promise<string | null> {
   if (!apiKey || chunks.length === 0) return null;
 
   const deadline = Date.now() + timeoutMs;
   const contextBlock = chunks
-    .slice(0, 6)
+    .slice(0, 5)
     .map((chunk, idx) => `[Context ${idx + 1}]\n${chunk}`)
     .join("\n\n");
 
-  for (const model of SYNTHESIS_MODELS) {
+  for (let i = 0; i < SYNTHESIS_MODELS.length; i++) {
+    const model = SYNTHESIS_MODELS[i];
     const remaining = deadline - Date.now();
-    if (remaining <= 100) break;
+    if (remaining <= 200) break;
 
+    // Cap the primary ultra-fast preview model at 3200ms so fallback models still have budget
+    const attemptTimeout = i === 0 ? Math.min(3200, remaining) : remaining;
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), remaining);
+    const timer = setTimeout(() => controller.abort(), attemptTimeout);
 
     try {
       const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
@@ -165,7 +168,7 @@ export async function synthesizeGroundedAnswerWithGemini(
     } catch (err) {
       const reason =
         err instanceof Error && err.name === "AbortError"
-          ? `timeout after ${timeoutMs}ms`
+          ? `timeout after ${attemptTimeout}ms`
           : err instanceof Error
             ? err.name
             : "network error";

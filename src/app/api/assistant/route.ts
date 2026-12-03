@@ -18,35 +18,33 @@ import { servicesData } from "@/data/services";
 import { profileData } from "@/data/profile";
 
 export const runtime = "nodejs";
+export const maxDuration = 15;
 
 function buildGroundedContextChunks(
   query: string,
   mergedKb: KnowledgeQnA[]
 ): string[] {
-  const matchedQa = retrieveTopKnowledgeMatches(query, mergedKb, 4).map(
+  const matchedQa = retrieveTopKnowledgeMatches(query, mergedKb, 2).map(
     (item) => `Q: ${item.question}\nA: ${item.answer}`
   );
 
-  const projectChunks = projectsData.map((p) => {
+  const projectLines = projectsData.map((p) => {
     const metrics = (p.metrics || [])
-      .map((m) => `${m.label}: ${m.value}${m.evidenceNotes ? ` (${m.evidenceNotes})` : ""}`)
-      .join(" | ");
-    return `${p.title} (${p.version || p.status}, ${p.category}): ${p.punchyOutcome || p.shortDescription}\nResult: ${p.result}\nMetrics: ${metrics}\nRepo: ${p.githubUrl || ""}`;
+      .map((m) => `${m.label}: ${m.value}`)
+      .join(", ");
+    return `- ${p.title} (${p.version || p.status}): ${p.punchyOutcome || p.shortDescription} [${metrics}] (${p.githubUrl || ""})`;
   });
 
-  const capabilitiesSummary = servicesData
-    .map(
-      (s) =>
-        `${s.title} (${s.pricing?.turnaround || "Custom Scope"}): ${s.tagline} Deliverables: ${s.deliverables.join("; ")}`
-    )
-    .join("\n");
+  const capabilitiesLines = servicesData.map(
+    (s) => `- ${s.title} (${s.pricing?.turnaround || "Custom"}): ${s.tagline}`
+  );
 
-  const profileSummary = `${profileData.fullName} (${profileData.brandName} / Sam-CodesAI, ${profileData.location}): ${profileData.statementHeadline} ${profileData.statementDescription}`;
+  const profileLine = `${profileData.fullName} (${profileData.brandName} / Sam-CodesAI, ${profileData.location}): ${profileData.statementHeadline}`;
 
   return [
     ...matchedQa,
-    `Verified Flagship Projects:\n${projectChunks.join("\n\n")}`,
-    `Verified Capabilities & Services:\n${capabilitiesSummary}\n\nBuilder Identity:\n${profileSummary}`,
+    `Projects:\n${projectLines.join("\n")}`,
+    `Capabilities:\n${capabilitiesLines.join("\n")}\n\nProfile: ${profileLine}`,
   ];
 }
 
@@ -102,7 +100,7 @@ export async function POST(req: NextRequest) {
         if (top && top.score >= minScoreThreshold && top.text) {
           const chunks = validHits.slice(0, 3).map((h) => h.text as string);
           const synthesized = geminiKey
-            ? await synthesizeGroundedAnswerWithGemini(query, chunks, geminiKey, 4500)
+            ? await synthesizeGroundedAnswerWithGemini(query, chunks, geminiKey, 8000)
             : null;
 
           const answer = synthesized || top.text;
@@ -150,7 +148,7 @@ export async function POST(req: NextRequest) {
         query,
         contextChunks,
         geminiKey,
-        4500
+        8000
       );
       if (synthesized) {
         const latencyMs = Math.max(1, Date.now() - requestStart);

@@ -147,15 +147,20 @@ function readLocalStore(): LocalStoreSchema {
     console.error("Error reading local store, falling back to default:", err);
   }
   const initial = getInitialStore();
-  writeLocalStore(initial);
+  if (!process.env.VERCEL) {
+    writeLocalStore(initial);
+  }
   return initial;
 }
 
 function writeLocalStore(data: LocalStoreSchema): void {
+  if (process.env.VERCEL) return;
   try {
     fs.writeFileSync(STORE_PATH, JSON.stringify(data, null, 2), "utf-8");
   } catch (err) {
-    console.error("Error writing to local store:", err);
+    if ((err as NodeJS.ErrnoException)?.code !== "EROFS") {
+      console.error("Error writing to local store:", err);
+    }
   }
 }
 
