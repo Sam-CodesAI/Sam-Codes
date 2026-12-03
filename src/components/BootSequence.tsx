@@ -90,12 +90,12 @@ export default function BootSequence() {
             transition={{ duration: 0.42, ease: SHUTTER_EASE }}
             className="absolute inset-x-0 top-0 h-1/2 bg-[#07090F] flex items-end justify-center overflow-hidden border-b border-[#6EE7B7]/20"
           >
-            <div className="overflow-hidden pb-3">
+            <div className="overflow-hidden px-4 pb-5 sm:pb-6">
               <motion.div
-                initial={{ y: "105%" }}
+                initial={{ y: "120%" }}
                 animate={{ y: "0%" }}
                 transition={{ duration: 0.34, delay: 0.06, ease: SHUTTER_EASE }}
-                className="font-mono text-xl sm:text-2xl font-bold tracking-[0.22em] text-[#F8FAFC] uppercase"
+                className="font-mono text-xl sm:text-2xl leading-none font-bold tracking-[0.22em] text-[#F8FAFC] uppercase"
               >
                 SAM CODES
               </motion.div>
@@ -109,12 +109,12 @@ export default function BootSequence() {
             transition={{ duration: 0.42, ease: SHUTTER_EASE }}
             className="absolute inset-x-0 bottom-0 h-1/2 bg-[#07090F] flex items-start justify-center overflow-hidden border-t border-[#6EE7B7]/20"
           >
-            <div className="overflow-hidden pt-3">
+            <div className="overflow-hidden px-4 pt-5 sm:pt-6">
               <motion.div
-                initial={{ y: "-105%" }}
+                initial={{ y: "-120%" }}
                 animate={{ y: "0%" }}
                 transition={{ duration: 0.34, delay: 0.06, ease: SHUTTER_EASE }}
-                className="font-sans text-sm sm:text-base font-medium tracking-[0.14em] text-[#6EE7B7]"
+                className="font-sans text-sm sm:text-base leading-none font-medium tracking-[0.14em] text-[#6EE7B7]"
               >
                 Samarth Nimangre
               </motion.div>

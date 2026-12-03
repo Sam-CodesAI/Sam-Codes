@@ -241,103 +241,118 @@ export default function ProjectsShowcase({
                     </div>
 
                     {/* Action Row + Destination Popover */}
-                    <div className="relative pt-3 border-t border-slate-400/15 flex items-center justify-between gap-2.5">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (!isCenter) {
-                            setActiveIndex(idx);
-                            return;
-                          }
-                          setPopoverSlug((cur) =>
-                            cur === project.slug ? null : project.slug
-                          );
-                        }}
-                        aria-expanded={isPopoverOpen}
-                        className="h-9 px-3.5 rounded-lg bg-[#6EE7B7] hover:bg-[#5cd8a7] text-[#07090F] text-xs font-mono font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <span>Live Preview</span>
-                        <ArrowUpRight size={13} />
-                      </button>
+                    <div
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
+                      className="relative pt-3 border-t border-slate-400/15 flex items-center justify-between gap-2.5"
+                    >
+                      <div className="relative">
+                        <button
+                          type="button"
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            if (!isCenter) {
+                              setActiveIndex(idx);
+                              return;
+                            }
+                            setPopoverSlug((cur) =>
+                              cur === project.slug ? null : project.slug
+                            );
+                          }}
+                          aria-expanded={isPopoverOpen}
+                          className="h-9 px-3.5 rounded-lg bg-[#6EE7B7] hover:bg-[#5cd8a7] text-[#07090F] text-xs font-mono font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer"
+                        >
+                          <span>Live Preview</span>
+                          <ArrowUpRight size={13} />
+                        </button>
+
+                        {/* Compact Glass Destination Popover anchored over Live Preview button */}
+                        <AnimatePresence>
+                          {isCenter && isPopoverOpen && (
+                            <motion.div
+                              initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                              transition={{ duration: 0.2, ease: EASE_OUT }}
+                              onPointerDown={(e) => e.stopPropagation()}
+                              onClick={(e) => e.stopPropagation()}
+                              className="absolute left-0 bottom-full mb-2 w-64 sm:w-72 z-50 rounded-xl bg-[#07090F]/95 border border-[#6EE7B7]/40 shadow-[0_16px_44px_rgba(0,0,0,0.85)] backdrop-blur-xl p-2 space-y-1"
+                            >
+                              <div className="px-2.5 py-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#94A3B8]">
+                                <span>Choose Destination</span>
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setPopoverSlug(null);
+                                  }}
+                                  aria-label="Close live preview links"
+                                  className="text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
+                                >
+                                  <X size={12} />
+                                </button>
+                              </div>
+
+                              {destinations.map((dest) =>
+                                dest.external ? (
+                                  <a
+                                    key={dest.label}
+                                    href={dest.href}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-[#0E1320] text-xs transition-colors"
+                                  >
+                                    <div>
+                                      <div className="font-mono font-semibold text-[#F8FAFC]">
+                                        {dest.label}
+                                      </div>
+                                      <div className="text-[10px] font-mono text-[#94A3B8]">
+                                        {dest.detail}
+                                      </div>
+                                    </div>
+                                    <ExternalLink size={13} className="text-[#6EE7B7] shrink-0" />
+                                  </a>
+                                ) : (
+                                  <Link
+                                    key={dest.label}
+                                    href={dest.href}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-[#0E1320] text-xs transition-colors"
+                                  >
+                                    <div>
+                                      <div className="font-mono font-semibold text-[#F8FAFC]">
+                                        {dest.label}
+                                      </div>
+                                      <div className="text-[10px] font-mono text-[#94A3B8]">
+                                        {dest.detail}
+                                      </div>
+                                    </div>
+                                    <ArrowUpRight size={13} className="text-[#38BDF8] shrink-0" />
+                                  </Link>
+                                )
+                              )}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
 
                       {project.githubUrl && (
                         <a
                           href={project.githubUrl}
                           target="_blank"
                           rel="noreferrer"
+                          onPointerDown={(e) => e.stopPropagation()}
                           onClick={(e) => e.stopPropagation()}
-                          className="h-9 px-3.5 rounded-lg border border-slate-400/20 bg-[#07090F] hover:border-[#38BDF8]/50 text-xs font-mono font-semibold text-[#F8FAFC] inline-flex items-center gap-1.5 transition-colors"
+                          className="h-9 px-3.5 rounded-lg border border-slate-400/20 bg-[#07090F] hover:border-[#38BDF8]/50 text-xs font-mono font-semibold text-[#F8FAFC] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
                         >
                           <GitHubIcon size={13} className="text-[#38BDF8]" />
                           <span>Source Code</span>
                           <ArrowUpRight size={12} className="text-[#94A3B8]" />
                         </a>
                       )}
-
-                      {/* Compact Glass Destination Popover */}
-                      <AnimatePresence>
-                        {isCenter && isPopoverOpen && (
-                          <motion.div
-                            initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            exit={{ opacity: 0, y: 6, scale: 0.96 }}
-                            transition={{ duration: 0.2, ease: EASE_OUT }}
-                            onClick={(e) => e.stopPropagation()}
-                            className="absolute left-0 right-0 bottom-12 z-40 rounded-xl bg-[#07090F]/95 border border-[#6EE7B7]/35 shadow-[0_14px_40px_rgba(0,0,0,0.75)] backdrop-blur-xl p-2 space-y-1"
-                          >
-                            <div className="px-2.5 py-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#94A3B8]">
-                              <span>Choose Destination</span>
-                              <button
-                                type="button"
-                                onClick={() => setPopoverSlug(null)}
-                                aria-label="Close live preview links"
-                                className="text-[#94A3B8] hover:text-[#F8FAFC] cursor-pointer"
-                              >
-                                <X size={12} />
-                              </button>
-                            </div>
-
-                            {destinations.map((dest) =>
-                              dest.external ? (
-                                <a
-                                  key={dest.label}
-                                  href={dest.href}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-[#0E1320] text-xs transition-colors"
-                                >
-                                  <div>
-                                    <div className="font-mono font-semibold text-[#F8FAFC]">
-                                      {dest.label}
-                                    </div>
-                                    <div className="text-[10px] font-mono text-[#94A3B8]">
-                                      {dest.detail}
-                                    </div>
-                                  </div>
-                                  <ExternalLink size={13} className="text-[#6EE7B7] shrink-0" />
-                                </a>
-                              ) : (
-                                <Link
-                                  key={dest.label}
-                                  href={dest.href}
-                                  className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg hover:bg-[#0E1320] text-xs transition-colors"
-                                >
-                                  <div>
-                                    <div className="font-mono font-semibold text-[#F8FAFC]">
-                                      {dest.label}
-                                    </div>
-                                    <div className="text-[10px] font-mono text-[#94A3B8]">
-                                      {dest.detail}
-                                    </div>
-                                  </div>
-                                  <ArrowUpRight size={13} className="text-[#38BDF8] shrink-0" />
-                                </Link>
-                              )
-                            )}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
                     </div>
                   </div>
                 </motion.article>

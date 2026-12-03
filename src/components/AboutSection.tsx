@@ -61,15 +61,17 @@ export default function AboutSection() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 max-w-[340px] pt-1">
-              <div className="text-xs font-mono text-[#94A3B8] space-y-0.5">
-                <div className="text-[#F8FAFC] font-semibold">Samarth Nimangre</div>
-                <div>SAM CODES · Karnataka, India</div>
+            <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 max-w-[360px] pt-1">
+              <div className="text-[11px] font-mono text-[#94A3B8] space-y-0.5 min-w-0">
+                <div className="text-xs text-[#F8FAFC] font-semibold whitespace-nowrap">
+                  Samarth Nimangre
+                </div>
+                <div className="whitespace-nowrap">SAM CODES · Karnataka, India</div>
               </div>
 
               <Link
                 href="/about"
-                className="shrink-0 h-9 px-4 rounded-xl border border-slate-400/20 bg-[#0E1320] hover:border-[#6EE7B7]/55 text-xs font-mono font-semibold text-[#F8FAFC] inline-flex items-center gap-1.5 transition-colors"
+                className="shrink-0 h-9 px-3.5 rounded-xl border border-slate-400/20 bg-[#0E1320] hover:border-[#6EE7B7]/55 text-xs font-mono font-semibold text-[#F8FAFC] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
               >
                 <span>More About Me</span>
                 <ArrowUpRight size={13} className="text-[#6EE7B7]" />

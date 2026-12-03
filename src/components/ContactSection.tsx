@@ -286,20 +286,20 @@ export default function ContactSection({ standalone = false }: { standalone?: bo
               className="block group"
             >
               <SpotlightPanel className="p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="space-y-1">
+                <div className="flex items-center justify-between gap-2.5">
+                  <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-[#38BDF8] font-bold">
                       <Calendar size={13} />
                       <span>Architecture Call</span>
                     </div>
-                    <div className="text-sm sm:text-base font-bold font-mono text-[#F8FAFC]">
+                    <div className="text-xs sm:text-sm font-bold font-mono text-[#F8FAFC] whitespace-nowrap">
                       {CONTACT_CONFIG.CAL_DISPLAY}
                     </div>
                     <p className="text-xs text-[#94A3B8]">
                       Schedule a focused 15-minute technical &amp; scoping session.
                     </p>
                   </div>
-                  <span className="shrink-0 h-9 px-3.5 rounded-lg bg-[#07090F] border border-[#6EE7B7]/35 group-hover:bg-[#6EE7B7] text-[#6EE7B7] group-hover:text-[#07090F] text-xs font-mono font-bold inline-flex items-center gap-1 transition-colors">
+                  <span className="shrink-0 h-9 px-3 rounded-lg bg-[#07090F] border border-[#6EE7B7]/35 group-hover:bg-[#6EE7B7] text-[#6EE7B7] group-hover:text-[#07090F] text-xs font-mono font-bold inline-flex items-center gap-1 whitespace-nowrap transition-colors">
                     <span>Book 15-Min Call</span>
                     <ArrowUpRight size={13} />
                   </span>

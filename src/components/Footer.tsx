@@ -34,17 +34,17 @@ export default function Footer() {
         </div>
 
         {/* Section Links */}
-        <div className="flex flex-wrap items-center gap-5 text-[11px] uppercase tracking-widest">
-          <Link href="/#about" className="hover:text-[#6EE7B7] transition-colors">
+        <div className="flex flex-nowrap items-center gap-4 sm:gap-5 text-[11px] uppercase tracking-widest shrink-0 whitespace-nowrap">
+          <Link href="/#about" className="hover:text-[#6EE7B7] transition-colors whitespace-nowrap">
             About
           </Link>
-          <Link href="/#projects" className="hover:text-[#6EE7B7] transition-colors">
+          <Link href="/#projects" className="hover:text-[#6EE7B7] transition-colors whitespace-nowrap">
             Projects
           </Link>
-          <Link href="/#expertise" className="hover:text-[#6EE7B7] transition-colors">
+          <Link href="/#expertise" className="hover:text-[#6EE7B7] transition-colors whitespace-nowrap">
             Expertise
           </Link>
-          <Link href="/#contact" className="text-[#6EE7B7] hover:underline">
+          <Link href="/#contact" className="text-[#6EE7B7] hover:underline whitespace-nowrap">
             Contact
           </Link>
         </div>

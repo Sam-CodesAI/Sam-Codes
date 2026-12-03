@@ -137,16 +137,16 @@ export default function ExpertiseSection({
                     </AnimatePresence>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-slate-400/15 flex items-center justify-between gap-2 text-xs font-mono">
+                  <div className="mt-5 pt-4 border-t border-slate-400/15 flex items-center justify-between gap-3 text-xs font-mono">
                     <Link
                       href={`/contact?track=${encodeURIComponent(service.title)}`}
-                      className="text-[#6EE7B7] hover:underline font-semibold inline-flex items-center gap-1"
+                      className="shrink-0 whitespace-nowrap text-[#6EE7B7] hover:underline font-semibold inline-flex items-center gap-1"
                     >
                       <span>Scope This Track</span>
                       <ArrowUpRight size={13} />
                     </Link>
 
-                    <span className="text-[11px] text-[#94A3B8]">
+                    <span className="text-[11px] text-[#94A3B8] truncate text-right min-w-0">
                       {service.idealFor?.split(".")[0]}
                     </span>
                   </div>
