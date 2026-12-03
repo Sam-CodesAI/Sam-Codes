@@ -40,7 +40,10 @@ export default function AskSamAssistant({
     },
   ]);
   const [isTyping, setIsTyping] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const msgNodeRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const prevMsgCountRef = useRef<number>(messages.length);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -57,11 +60,37 @@ export default function AskSamAssistant({
     return () => window.removeEventListener("keydown", handleGlobalKeyDown);
   }, [isOpen, toggleAssistant, closeAssistant]);
 
+  // Focus input without scrolling viewport when opened
   useEffect(() => {
     if (!isOpen) return;
-    inputRef.current?.focus();
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isOpen]);
+    inputRef.current?.focus({ preventScroll: true });
+  }, [isOpen]);
+
+  // Only adjust inner scroll container when a new message is appended (never on typing/keystrokes)
+  useEffect(() => {
+    const prevCount = prevMsgCountRef.current;
+    prevMsgCountRef.current = messages.length;
+
+    if (!isOpen || messages.length <= prevCount) return;
+
+    const latest = messages[messages.length - 1];
+    const container = scrollContainerRef.current;
+    if (!latest || !container) return;
+
+    const raf = requestAnimationFrame(() => {
+      if (latest.sender === "assistant") {
+        const node = msgNodeRefs.current.get(latest.id);
+        if (node) {
+          const targetTop = Math.max(0, node.offsetTop - container.offsetTop - 12);
+          container.scrollTo({ top: targetTop, behavior: "smooth" });
+          return;
+        }
+      }
+      container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+    });
+
+    return () => cancelAnimationFrame(raf);
+  }, [messages.length, isOpen, messages]);
 
   const handleSend = async (textToSend?: string) => {
     const query = (textToSend ?? inputValue).trim();
@@ -137,13 +166,14 @@ export default function AskSamAssistant({
   const handleResetChat = () => {
     setRetrievalEngine("Grounded KB");
     setLatencyMs(null);
-    setMessages([
-      {
-        id: "welcome",
-        sender: "assistant",
-        text: "Session cleared. Ask about SutraDB v5.6.1, TeleFlow v2.0.0, SAM CODES Command Center, or Sam-CodesAI capabilities.",
-      },
-    ]);
+    const welcome: ChatMessage = {
+      id: "welcome",
+      sender: "assistant",
+      text: "Session cleared. Ask about SutraDB v5.6.1, TeleFlow v2.0.0, SAM CODES Command Center, or Sam-CodesAI capabilities.",
+    };
+    prevMsgCountRef.current = 1;
+    setMessages([welcome]);
+    scrollContainerRef.current?.scrollTo({ top: 0 });
   };
 
   if (!isOpen) return null;
@@ -156,11 +186,11 @@ export default function AskSamAssistant({
       onClick={(e) => {
         if (e.target === e.currentTarget) closeAssistant();
       }}
-      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 pt-12 sm:pt-4 bg-[#07090F]/82 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#07090F]/82 backdrop-blur-md animate-fade-in"
     >
-      <div className="relative w-full max-w-xl h-[80vh] sm:h-[600px] glass-panel border border-[#6EE7B7]/35 shadow-[0_0_45px_rgba(110,231,183,0.12)] rounded-2xl flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="px-4 py-3 border-b border-slate-400/15 bg-[#07090F]/90 flex items-center justify-between gap-3">
+      <div className="relative w-full max-w-xl h-[min(620px,85dvh)] max-h-[85dvh] glass-panel border border-[#6EE7B7]/35 shadow-[0_0_45px_rgba(110,231,183,0.12)] rounded-2xl flex flex-col overflow-hidden">
+        {/* Pinned Header */}
+        <div className="shrink-0 px-4 py-3 border-b border-slate-400/15 bg-[#07090F]/95 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <Terminal size={15} className="text-[#6EE7B7] shrink-0" />
             <span className="font-mono text-xs font-bold text-[#F8FAFC] tracking-wider">
@@ -192,18 +222,26 @@ export default function AskSamAssistant({
           </div>
         </div>
 
-        {/* Message Stream */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#0E1320]/60">
+        {/* Independently Scrollable Message Stream */}
+        <div
+          ref={scrollContainerRef}
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 bg-[#0E1320]/60"
+        >
           {messages.map((m) => (
             <div
               key={m.id}
+              ref={(el) => {
+                if (el) msgNodeRefs.current.set(m.id, el);
+                else msgNodeRefs.current.delete(m.id);
+              }}
+              data-sender={m.sender}
               className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[88%] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+                className={`max-w-[90%] px-3.5 py-2.5 rounded-xl text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
                   m.sender === "user"
                     ? "bg-[#6EE7B7] text-[#07090F] font-semibold"
-                    : "bg-[#07090F]/90 border border-slate-400/15 text-[#F8FAFC]"
+                    : "bg-[#07090F]/95 border border-slate-400/15 text-[#F8FAFC]"
                 }`}
               >
                 {m.text}
@@ -216,12 +254,10 @@ export default function AskSamAssistant({
               Querying grounded index...
             </div>
           )}
-
-          <div ref={messagesEndRef} />
         </div>
 
-        {/* Wrapped Quick Prompt Chips */}
-        <div className="px-4 py-2.5 border-t border-slate-400/15 bg-[#07090F]/85 flex flex-wrap gap-1.5">
+        {/* Pinned Quick Prompt Chips */}
+        <div className="shrink-0 px-4 py-2 border-t border-slate-400/15 bg-[#07090F]/90 flex flex-wrap gap-1.5">
           {DEFAULT_CHIPS.map((chip) => (
             <button
               key={chip}
@@ -234,13 +270,13 @@ export default function AskSamAssistant({
           ))}
         </div>
 
-        {/* Input Form */}
+        {/* Pinned Bottom Input Form */}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSend();
           }}
-          className="px-3 py-2.5 border-t border-slate-400/15 bg-[#0E1320]/95 flex items-center gap-2"
+          className="shrink-0 px-3 py-2.5 border-t border-slate-400/15 bg-[#0E1320]/95 flex items-center gap-2"
         >
           <input
             ref={inputRef}
@@ -261,8 +297,8 @@ export default function AskSamAssistant({
           </button>
         </form>
 
-        {/* Footer */}
-        <div className="px-4 py-1.5 border-t border-slate-400/15 bg-[#07090F] flex items-center justify-between text-[10px] font-mono text-[#94A3B8]">
+        {/* Pinned Footer */}
+        <div className="shrink-0 px-4 py-1.5 border-t border-slate-400/15 bg-[#07090F] flex items-center justify-between text-[10px] font-mono text-[#94A3B8]">
           <div className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#6EE7B7]" />
             <span>

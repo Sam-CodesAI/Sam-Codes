@@ -168,6 +168,33 @@ export const assistantKnowledgeBase: KnowledgeQnA[] = [
 ];
 
 /**
+ * Retrieve top matching KnowledgeQnA items ranked by keyword overlap score.
+ */
+export function retrieveTopKnowledgeMatches(
+  query: string,
+  knowledge: KnowledgeQnA[] = assistantKnowledgeBase,
+  limit = 3
+): KnowledgeQnA[] {
+  const normalized = query.toLowerCase().trim();
+  const scored = knowledge
+    .map((item) => {
+      let score = 0;
+      for (const kw of item.keywords) {
+        if (normalized.includes(kw.toLowerCase())) {
+          score += kw.length;
+        }
+      }
+      return { item, score };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map((entry) => entry.item);
+
+  return scored.length > 0 ? scored : knowledge.slice(0, limit);
+}
+
+/**
  * Deterministic Answer Resolver
  * Resolves user queries strictly against the verified portfolio knowledge base.
  */

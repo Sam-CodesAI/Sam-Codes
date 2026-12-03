@@ -7,10 +7,49 @@ import {
 import { getAssistantKnowledge } from "@/lib/data-service";
 import {
   queryDeterministicAssistant,
+  retrieveTopKnowledgeMatches,
   assistantKnowledgeBase,
+  type KnowledgeQnA,
 } from "@/data/assistantKnowledge";
+import { projectsData } from "@/data/projects";
+import { servicesData } from "@/data/services";
+import { profileData } from "@/data/profile";
 
 export const runtime = "nodejs";
+
+function buildGroundedContextChunks(
+  query: string,
+  kbItems: KnowledgeQnA[]
+): string[] {
+  const matchedQa = retrieveTopKnowledgeMatches(query, kbItems, 3).map(
+    (item) => `Q: ${item.question}\nA: ${item.answer}`
+  );
+
+  const projectSummary = projectsData
+    .map(
+      (p) =>
+        `${p.title} (${p.version || p.status}): ${p.punchyOutcome || p.shortDescription} | Metrics: ${(
+          p.metrics || []
+        )
+          .map((m) => `${m.label}=${m.value}`)
+          .join(", ")} | Repo: ${p.githubUrl || ""}`
+    )
+    .join("\n");
+
+  const capabilitiesSummary = servicesData
+    .map(
+      (s) =>
+        `${s.title} (${s.pricing?.turnaround || "Custom Scope"}): ${s.tagline}`
+    )
+    .join("\n");
+
+  const profileSummary = `${profileData.fullName} (${profileData.brandName} / Sam-CodesAI, ${profileData.location}): ${profileData.statementHeadline} ${profileData.statementDescription}`;
+
+  return [
+    ...matchedQa,
+    `Verified Projects:\n${projectSummary}\n\nVerified Capabilities:\n${capabilitiesSummary}\n\nBuilder Profile:\n${profileSummary}`,
+  ];
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -24,11 +63,15 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const geminiKey =
+      process.env.GEMINI_API_KEY?.trim() ||
+      process.env.GOOGLE_AI_API_KEY?.trim() ||
+      "";
+
     // Tier 1: Live SutraDB v5.6.1 retrieval when SUTRADB_URL is configured
-    const sutraUrl = process.env.SUTRADB_URL;
+    const sutraUrl = process.env.SUTRADB_URL?.trim();
     if (sutraUrl) {
       try {
-        const geminiKey = process.env.GEMINI_API_KEY?.trim() || "";
         const queryVector = geminiKey
           ? await embedTextWithGemini(query, geminiKey, 1500)
           : null;
@@ -59,12 +102,15 @@ export async function POST(req: NextRequest) {
           const synthesized = geminiKey
             ? await synthesizeGroundedAnswerWithGemini(query, chunks, geminiKey, 3500)
             : null;
+
           const answer = synthesized || top.text;
           const latencyMs = queryResult.latencyMs ?? 0;
 
           return NextResponse.json({
             answer,
-            retrievalEngine: "SutraDB v5.6.1",
+            retrievalEngine: synthesized
+              ? "SutraDB v5.6.1 · Gemini"
+              : "SutraDB v5.6.1",
             source: "sutradb",
             confidence: top.score,
             latencyMs,
@@ -72,39 +118,62 @@ export async function POST(req: NextRequest) {
           });
         }
       } catch {
-        // Fall through cleanly to Tier 2 Supabase KB on timeout or unreachable SutraDB
+        // Fall through cleanly to Tier 2 Supabase / Grounded KB
       }
     }
 
-    // Tier 2: Live Supabase assistant_knowledge so /admin/assistant edits take effect immediately
+    // Tier 2: Gather context from live Supabase assistant_knowledge or static Grounded KB
+    let activeKb: KnowledgeQnA[] = assistantKnowledgeBase;
+    let usingSupabase = false;
+
     const hasSupabaseConfig = Boolean(
-      process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+      process.env.NEXT_PUBLIC_SUPABASE_URL &&
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
     );
+
     if (hasSupabaseConfig) {
       try {
         const liveKnowledge = await getAssistantKnowledge();
         if (liveKnowledge && liveKnowledge.length > 0) {
-          const answer = queryDeterministicAssistant(query, liveKnowledge);
-          return NextResponse.json({
-            answer,
-            retrievalEngine: "Supabase KB",
-            source: "supabase_kb",
-            confidence: 1.0,
-            latencyMs: 0,
-            latency_ms: 0,
-          });
+          activeKb = liveKnowledge;
+          usingSupabase = true;
         }
       } catch {
-        // Fall through cleanly to Tier 3 static fallback
+        // Fall through seamlessly to static Grounded KB
       }
     }
 
-    // Tier 3: Static Local Grounded Knowledge Base Fallback
-    const fallbackAnswer = queryDeterministicAssistant(query, assistantKnowledgeBase);
+    // Synthesize with Gemini 2.5 Flash whenever GEMINI_API_KEY is present (even without SUTRADB_URL)
+    if (geminiKey) {
+      const startSynth = Date.now();
+      const contextChunks = buildGroundedContextChunks(query, activeKb);
+      const synthesized = await synthesizeGroundedAnswerWithGemini(
+        query,
+        contextChunks,
+        geminiKey,
+        3500
+      );
+      if (synthesized) {
+        const synthLatency = Date.now() - startSynth;
+        return NextResponse.json({
+          answer: synthesized,
+          retrievalEngine: usingSupabase
+            ? "Gemini · Supabase KB"
+            : "Gemini · Grounded KB",
+          source: usingSupabase ? "gemini_supabase_kb" : "gemini_grounded_kb",
+          confidence: 1.0,
+          latencyMs: synthLatency,
+          latency_ms: synthLatency,
+        });
+      }
+    }
+
+    // Tier 3 (or Gemini failure fallback): Deterministic matching against live Supabase or static Grounded KB
+    const fallbackAnswer = queryDeterministicAssistant(query, activeKb);
     return NextResponse.json({
       answer: fallbackAnswer,
-      retrievalEngine: "Grounded KB",
-      source: "deterministic_fallback",
+      retrievalEngine: usingSupabase ? "Supabase KB" : "Grounded KB",
+      source: usingSupabase ? "supabase_kb" : "deterministic_fallback",
       confidence: 1.0,
       latencyMs: 0,
       latency_ms: 0,
