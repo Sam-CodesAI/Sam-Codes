@@ -8,24 +8,6 @@ export interface EnvironmentConfig {
 }
 
 /**
- * Mask sensitive secrets for secure display in diagnostics and logs
- */
-export function maskSecret(secret?: string | null, prefixLen: number = 4, suffixLen: number = 4): string {
-  if (!secret) {
-    return "[NOT_CONFIGURED]";
-  }
-
-  const clean = secret.trim();
-  if (clean.length <= prefixLen + suffixLen) {
-    return "••••••••";
-  }
-
-  const prefix = clean.substring(0, prefixLen);
-  const suffix = clean.substring(clean.length - suffixLen);
-  return `${prefix}••••••••${suffix}`;
-}
-
-/**
  * Retrieve and validate current environment settings
  */
 export function getValidatedEnv(): EnvironmentConfig {
@@ -52,27 +34,36 @@ export function getValidatedEnv(): EnvironmentConfig {
 }
 
 /**
- * Diagnostic status check for administrative system health
+ * Diagnostic configuration check for administrative system health.
+ * Exposes boolean configuration state only (zero plaintext prefixes or key previews).
  */
-export function getSecretDiagnostics(): Record<string, { configured: boolean; preview: string }> {
+export function getSecretDiagnostics(): Record<string, { configured: boolean }> {
   const env = getValidatedEnv();
 
   return {
     NEXT_PUBLIC_SUPABASE_URL: {
-      configured: Boolean(env.supabaseUrl),
-      preview: env.supabaseUrl ? env.supabaseUrl.replace(/^https?:\/\//, "").substring(0, 16) + "..." : "[NOT_SET]",
+      configured: Boolean(env.supabaseUrl.trim()),
     },
     NEXT_PUBLIC_SUPABASE_ANON_KEY: {
-      configured: Boolean(env.supabaseAnonKey),
-      preview: maskSecret(env.supabaseAnonKey, 6, 4),
+      configured: Boolean(env.supabaseAnonKey.trim()),
     },
     SUPABASE_SERVICE_ROLE_KEY: {
-      configured: Boolean(env.supabaseServiceRoleKey),
-      preview: maskSecret(env.supabaseServiceRoleKey, 6, 4),
+      configured: Boolean(env.supabaseServiceRoleKey.trim()),
     },
     ADMIN_SECRET_KEY: {
-      configured: Boolean(env.adminSecretKey),
-      preview: maskSecret(env.adminSecretKey, 3, 3),
+      configured: Boolean(env.adminSecretKey.trim()),
+    },
+    GEMINI_API_KEY: {
+      configured: Boolean((process.env.GEMINI_API_KEY || process.env.GOOGLE_AI_API_KEY || "").trim()),
+    },
+    TELEGRAM_BOT_TOKEN: {
+      configured: Boolean((process.env.TELEGRAM_BOT_TOKEN || "").trim()),
+    },
+    CAL_API_KEY: {
+      configured: Boolean((process.env.CAL_API_KEY || "").trim()),
+    },
+    RESEND_API_KEY: {
+      configured: Boolean((process.env.RESEND_API_KEY || "").trim()),
     },
   };
 }

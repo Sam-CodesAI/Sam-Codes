@@ -1,14 +1,15 @@
 import {
-  getServices,
   getAssistantKnowledge,
   createInquiry,
   logAuditAction,
   Inquiry,
 } from "@/lib/data-service";
+import { servicesData } from "@/data/services";
 import { notifyAdminOnTelegram } from "@/lib/telegram/client";
 import { CONTACT_CONFIG } from "@/data/socials";
 import { resolveGeminiApiKey } from "@/lib/gemini/client";
 import { executeGeminiTurn } from "@/lib/telegram/gemini-agent";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export type ConversationPhase = "INITIAL" | "DISCOVERY" | "QUALIFICATION" | "CONFIRMED";
 
@@ -25,6 +26,7 @@ export interface TelegramSession {
   chatId: string;
   username?: string;
   firstName?: string;
+  lastName?: string;
   phase: ConversationPhase;
   messagesCount: number;
   leadDraft: LeadDraft;
@@ -48,21 +50,113 @@ export interface UserContext {
   lastName?: string;
 }
 
-// In-memory conversation session store with 2-hour TTL
+// Local in-memory cache/fallback when Supabase is unconfigured or offline
 const sessionStore = new Map<string, TelegramSession>();
 const SESSION_TTL_MS = 2 * 60 * 60 * 1000;
 
+interface StoredLeadDraft extends LeadDraft {
+  _inquiryId?: string;
+  _history?: Array<{ role: "user" | "model"; text: string }>;
+}
+
+function buildFreshLeadDraft(context?: UserContext): LeadDraft {
+  return {
+    name: context?.firstName
+      ? `${context.firstName}${context.lastName ? ` ${context.lastName}` : ""}`
+      : undefined,
+    handleOrEmail: context?.username ? `@${context.username}` : undefined,
+  };
+}
+
 /**
- * Retrieve or initialize a conversation session for a given chat ID.
+ * Persist session state cleanly to Supabase `telegram_sessions` (and local fallback cache).
  */
-export function getOrCreateSession(
+export async function saveSession(session: TelegramSession): Promise<void> {
+  session.lastActiveAt = Date.now();
+  sessionStore.set(session.chatId, session);
+
+  try {
+    const supabase = createAdminClient();
+    if (!supabase) return;
+
+    const storedDraft: StoredLeadDraft = {
+      ...session.leadDraft,
+      _inquiryId: session.inquiryId,
+      _history: (session.history || []).slice(-12),
+    };
+
+    const { error } = await supabase.from("telegram_sessions").upsert(
+      {
+        chat_id: session.chatId,
+        username: session.username || null,
+        first_name: session.firstName || null,
+        last_name: session.lastName || null,
+        phase: session.phase,
+        messages_count: session.messagesCount,
+        lead_draft: storedDraft,
+        last_active_at: new Date(session.lastActiveAt).toISOString(),
+      },
+      { onConflict: "chat_id" }
+    );
+
+    if (error) {
+      console.warn("[Telegram Session] Supabase upsert warning:", error.message);
+    }
+  } catch (err) {
+    console.warn("[Telegram Session] Failed to persist session to Supabase:", err);
+  }
+}
+
+/**
+ * Retrieve or initialize a durable conversation session for a given chat ID.
+ */
+export async function getOrCreateSession(
   chatId: string | number,
   context?: UserContext
-): TelegramSession {
+): Promise<TelegramSession> {
   const key = String(chatId);
   const now = Date.now();
-  const existing = sessionStore.get(key);
 
+  try {
+    const supabase = createAdminClient();
+    if (supabase) {
+      const { data } = await supabase
+        .from("telegram_sessions")
+        .select("*")
+        .eq("chat_id", key)
+        .maybeSingle();
+
+      if (data) {
+        const lastActiveMs = data.last_active_at ? new Date(data.last_active_at).getTime() : 0;
+        if (now - lastActiveMs < SESSION_TTL_MS) {
+          const rawDraft = (data.lead_draft && typeof data.lead_draft === "object"
+            ? data.lead_draft
+            : {}) as StoredLeadDraft;
+          const { _inquiryId, _history, ...leadDraft } = rawDraft;
+
+          const restored: TelegramSession = {
+            chatId: key,
+            username: context?.username || data.username || undefined,
+            firstName: context?.firstName || data.first_name || undefined,
+            lastName: context?.lastName || data.last_name || undefined,
+            phase: (data.phase as ConversationPhase) || "INITIAL",
+            messagesCount: typeof data.messages_count === "number" ? data.messages_count : 0,
+            leadDraft,
+            lastActiveAt: now,
+            inquiryId: typeof _inquiryId === "string" ? _inquiryId : undefined,
+            history: Array.isArray(_history) ? _history : [],
+          };
+
+          sessionStore.set(key, restored);
+          return restored;
+        }
+      }
+    }
+  } catch (err) {
+    console.warn("[Telegram Session] Supabase load fallback:", err);
+  }
+
+  const existing = sessionStore.get(key);
   if (existing && now - existing.lastActiveAt < SESSION_TTL_MS) {
     existing.lastActiveAt = now;
     if (context?.username && !existing.username) existing.username = context.username;
@@ -75,12 +169,10 @@ export function getOrCreateSession(
     chatId: key,
     username: context?.username,
     firstName: context?.firstName,
+    lastName: context?.lastName,
     phase: "INITIAL",
     messagesCount: 0,
-    leadDraft: {
-      name: context?.firstName ? `${context.firstName}${context.lastName ? ` ${context.lastName}` : ""}` : undefined,
-      handleOrEmail: context?.username ? `@${context.username}` : undefined,
-    },
+    leadDraft: buildFreshLeadDraft(context),
     lastActiveAt: now,
     history: [],
   };
@@ -90,16 +182,42 @@ export function getOrCreateSession(
 }
 
 /**
- * Reset a session (used for testing or user restarting flow).
+ * Reset a session (used for admin testing or user /reset commands).
  */
-export function resetSession(chatId: string | number): void {
-  sessionStore.delete(String(chatId));
+export async function resetSession(chatId: string | number): Promise<void> {
+  const key = String(chatId);
+  sessionStore.delete(key);
+
+  try {
+    const supabase = createAdminClient();
+    if (supabase) {
+      await supabase.from("telegram_sessions").delete().eq("chat_id", key);
+    }
+  } catch (err) {
+    console.warn("[Telegram Session] Failed to delete Supabase session:", err);
+  }
 }
 
 /**
- * Get the count of active sessions in memory.
+ * Get the count of active sessions in the last 2 hours.
  */
-export function getActiveSessionCount(): number {
+export async function getActiveSessionCount(): Promise<number> {
+  const cutoffIso = new Date(Date.now() - SESSION_TTL_MS).toISOString();
+  try {
+    const supabase = createAdminClient();
+    if (supabase) {
+      const { count, error } = await supabase
+        .from("telegram_sessions")
+        .select("chat_id", { count: "exact", head: true })
+        .gte("last_active_at", cutoffIso);
+      if (!error && typeof count === "number") {
+        return count;
+      }
+    }
+  } catch {
+    // Fall back to local cache count
+  }
+
   const now = Date.now();
   let active = 0;
   for (const session of sessionStore.values()) {
@@ -168,105 +286,69 @@ export function extractStatedName(text: string): string | undefined {
 }
 
 /**
- * Match user request to one of Samarth's verified service offerings.
+ * Match user request against verified Sam-CodesAI capabilities in src/data/services.ts.
  */
 export function matchService(text: string): { title: string; tagline: string; deliverables: string[] } {
   const lower = text.toLowerCase();
 
   if (
-    lower.includes("bot") ||
-    lower.includes("chat") ||
-    lower.includes("assistant") ||
-    lower.includes("ai agent") ||
-    lower.includes("support bot") ||
-    lower.includes("rag") ||
-    lower.includes("llm")
+    lower.includes("vector") ||
+    lower.includes("search") ||
+    lower.includes("sutradb") ||
+    lower.includes("rust") ||
+    lower.includes("grpc") ||
+    lower.includes("bm25") ||
+    lower.includes("hnsw") ||
+    lower.includes("backend")
   ) {
-    return {
-      title: "AI Chatbots & Assistants",
-      tagline: "Helpful conversational tools grounded in your real business information",
-      deliverables: [
-        "Custom system prompt tailored to your brand voice",
-        "Knowledge retrieval from your documents, FAQs, or site",
-        "Lead collection and structured inquiry handoff",
-        "Clean embed widget matching your website's design",
-      ],
-    };
+    return servicesData[1];
   }
 
   if (
+    lower.includes("bot") ||
+    lower.includes("chat") ||
+    lower.includes("assistant") ||
+    lower.includes("agent") ||
     lower.includes("automat") ||
-    lower.includes("sync") ||
-    lower.includes("crm") ||
-    lower.includes("pipeline") ||
     lower.includes("workflow") ||
-    lower.includes("zapier") ||
-    lower.includes("make.com") ||
-    lower.includes("n8n") ||
     lower.includes("webhook") ||
-    lower.includes("stripe") ||
-    lower.includes("slack")
+    lower.includes("crm") ||
+    lower.includes("rag") ||
+    lower.includes("cal")
   ) {
-    return {
-      title: "Workflow & Business Automation",
-      tagline: "Connecting your software so repetitive tasks run themselves",
-      deliverables: [
-        "Multi-app triggers (Stripe, Slack, Notion, Airtable, Sheets)",
-        "Automated lead triage and notification routing",
-        "Scheduled data syncs and background batch processing",
-        "Reliable error handling and alert notifications",
-      ],
-    };
+    return servicesData[0];
   }
 
   if (
     lower.includes("website") ||
-    lower.includes("landing page") ||
     lower.includes("web app") ||
-    lower.includes("frontend") ||
     lower.includes("next.js") ||
     lower.includes("react") ||
-    lower.includes("portfolio") ||
-    lower.includes("redesign")
+    lower.includes("dashboard") ||
+    lower.includes("portal") ||
+    lower.includes("supabase") ||
+    lower.includes("mvp")
   ) {
-    return {
-      title: "Websites & Modern Web Applications",
-      tagline: "Fast, responsive web experiences designed with care",
-      deliverables: [
-        "Mobile-first, responsive layouts tested across screen sizes",
-        "Performance-conscious web engineering with zero bloat",
-        "Clean metadata, OpenGraph tags, and SEO foundations",
-        "Global deployment on Vercel with custom domain setup",
-      ],
-    };
+    return servicesData[2];
   }
 
   if (
-    lower.includes("mvp") ||
-    lower.includes("prototype") ||
-    lower.includes("idea") ||
-    lower.includes("validate") ||
-    lower.includes("proof of concept") ||
-    lower.includes("poc")
+    lower.includes("docker") ||
+    lower.includes("ci/cd") ||
+    lower.includes("devops") ||
+    lower.includes("deploy") ||
+    lower.includes("github action") ||
+    lower.includes("container")
   ) {
-    return {
-      title: "Rapid Prototypes & Working MVPs",
-      tagline: "From concept to interactive software to validate your idea",
-      deliverables: [
-        "Quick turnaround from idea to functional demo link",
-        "Interactive core flows to test with real users",
-        "Clean, modular TypeScript code structured to grow",
-        "Direct collaboration and regular preview updates",
-      ],
-    };
+    return servicesData[3];
   }
 
   return {
     title: "Custom System Engineering",
-    tagline: "Bespoke software, automation, and AI integrations",
+    tagline: "Bespoke automation, retrieval systems, and full-stack software",
     deliverables: [
       "Architecture scoping and technical feasibility analysis",
-      "Production-grade TypeScript / Next.js / Supabase execution",
+      "Production-grade Rust / TypeScript / Next.js / Supabase execution",
       "End-to-end testing and verified deliverables",
     ],
   };
@@ -274,15 +356,19 @@ export function matchService(text: string): { title: string; tagline: string; de
 
 /**
  * Check if the input message is a question directly about Samarth,
- * his background, tech stack, or philosophy.
+ * his background, benchmarks, tech stack, or philosophy.
  */
 async function checkAssistantKnowledge(text: string): Promise<string | null> {
   const lower = text.toLowerCase().trim();
 
-  // Guard: if message contains typical project brief tokens, do not treat as a simple FAQ
+  // Do not hijack project build requests into FAQ answers
   if (
-    (lower.includes("need") || lower.includes("want") || lower.includes("build") || lower.includes("hire") || lower.includes("looking for")) &&
-    text.split(" ").length > 5
+    (lower.includes("need") ||
+      lower.includes("want") ||
+      lower.includes("build") ||
+      lower.includes("hire") ||
+      lower.includes("looking for")) &&
+    text.split(/\s+/).length > 5
   ) {
     return null;
   }
@@ -314,7 +400,7 @@ async function checkAssistantKnowledge(text: string): Promise<string | null> {
 /**
  * Main AI Agent Reasoning Engine.
  * Processes multi-turn conversation, grounds against real portfolio capabilities,
- * extracts lead entities, and inserts confirmed inquiries into Supabase.
+ * extracts lead entities, persists session in Supabase, and inserts qualified inquiries.
  */
 export async function executeAgentTurn(
   chatId: string | number,
@@ -322,21 +408,21 @@ export async function executeAgentTurn(
   context?: UserContext
 ): Promise<AgentTurnResult> {
   const startTime = Date.now();
-  const session = getOrCreateSession(chatId, context);
-  session.messagesCount += 1;
+  const session = await getOrCreateSession(chatId, context);
 
   const raw = incomingText.trim();
   const lower = raw.toLowerCase();
 
-  // 1. Check for command resets or starts
+  // 1. Check for command resets or starts (clears prior inquiryId and turn counter cleanly)
   if (lower === "/start" || lower === "/restart" || lower === "/reset") {
     session.phase = "INITIAL";
+    session.messagesCount = 0;
+    session.inquiryId = undefined;
     session.history = [];
-    session.leadDraft = {
-      name: context?.firstName ? `${context.firstName}${context.lastName ? ` ${context.lastName}` : ""}` : undefined,
-      handleOrEmail: context?.username ? `@${context.username}` : undefined,
-    };
+    session.leadDraft = buildFreshLeadDraft(context);
   }
+
+  session.messagesCount += 1;
 
   // 2. Check for Google Gemini Intelligence if configured
   const geminiApiKey = await resolveGeminiApiKey();
@@ -359,18 +445,28 @@ export async function executeAgentTurn(
   const extractedName = extractStatedName(raw);
 
   if (extractedEmail) session.leadDraft.handleOrEmail = extractedEmail;
-  else if (extractedHandle && !session.leadDraft.handleOrEmail?.includes("@") && !session.leadDraft.handleOrEmail?.includes(".")) {
+  else if (
+    extractedHandle &&
+    !session.leadDraft.handleOrEmail?.includes("@") &&
+    !session.leadDraft.handleOrEmail?.includes(".")
+  ) {
     session.leadDraft.handleOrEmail = extractedHandle;
   }
 
   if (extractedTimeline) session.leadDraft.timeline = extractedTimeline;
   if (extractedName) session.leadDraft.name = extractedName;
 
-  // 3. Check for specific grounded questions before progressing state
-  const faqAnswer = await checkAssistantKnowledge(raw);
-  if (faqAnswer && session.messagesCount === 1) {
-    const replyText = `${faqAnswer}\n\nAre you looking to build or automate something specific right now? Tell me about your project!`;
-    session.phase = "DISCOVERY";
+  // 4. Answer grounded FAQ queries on any non-command turn when applicable
+  const faqAnswer = !raw.startsWith("/") ? await checkAssistantKnowledge(raw) : null;
+  if (faqAnswer && session.phase !== "CONFIRMED") {
+    const replyText = `${faqAnswer}\n\nWant to build or automate something right now? Tell me your project brief or book a 15-min call: ${CONTACT_CONFIG.CAL_URL}`;
+    if (session.phase === "INITIAL") {
+      session.phase = "DISCOVERY";
+    }
+    session.history.push({ role: "user", text: raw });
+    session.history.push({ role: "model", text: replyText });
+    await saveSession(session);
+
     return {
       replyText,
       phase: session.phase,
@@ -380,7 +476,7 @@ export async function executeAgentTurn(
     };
   }
 
-  // 4. Multi-Turn State Machine Execution
+  // 5. Multi-Turn State Machine Execution
   let replyText = "";
   let leadQualified = false;
   let inquiryCreated: Inquiry | undefined = undefined;
@@ -389,81 +485,77 @@ export async function executeAgentTurn(
     case "INITIAL": {
       const greetingName = session.leadDraft.name || (session.firstName ? session.firstName : "there");
       replyText =
-        `👋 Hey ${greetingName}! I'm Samarth's AI Qualifier.\n\n` +
-        `Samarth builds production-ready digital systems: custom AI chatbots, multi-app workflow automations, modern Next.js web applications, and fast MVPs.\n\n` +
-        `What kind of system or automation are you looking to build?`;
+        `Hey ${greetingName} — I'm Samarth's AI Qualifier for SAM CODES.\n\n` +
+        `Samarth builds AI agents & workflows, Rust/Python/Node retrieval backends, Next.js web platforms, and lean Docker/CI automation.\n\n` +
+        `What are you looking to build or automate?`;
       session.phase = "DISCOVERY";
       break;
     }
 
     case "DISCOVERY": {
-      // Analyze requirements and determine matched service
       const matched = matchService(raw);
       session.leadDraft.serviceRequested = matched.title;
       session.leadDraft.problemBrief = raw;
 
-      // Check if timeline or contact was already provided in this same message
       const hasContact = !!session.leadDraft.handleOrEmail;
       const hasTimeline = !!session.leadDraft.timeline;
 
-      if (hasContact && hasTimeline) {
-        // Prospect provided all requirements in a single comprehensive message
+      if (hasContact && hasTimeline && !session.inquiryId) {
         leadQualified = true;
         inquiryCreated = await createInquiry({
           name: session.leadDraft.name || session.firstName || `@${session.username || "telegram_user"}`,
-          email: session.leadDraft.handleOrEmail?.includes("@") && !session.leadDraft.handleOrEmail.startsWith("@")
-            ? session.leadDraft.handleOrEmail
-            : undefined,
-          contactMethod: `Telegram (@${session.username || "direct_client"})${session.leadDraft.handleOrEmail ? ` / ${session.leadDraft.handleOrEmail}` : ""}`,
+          email:
+            session.leadDraft.handleOrEmail?.includes("@") &&
+            !session.leadDraft.handleOrEmail.startsWith("@")
+              ? session.leadDraft.handleOrEmail
+              : undefined,
+          contactMethod: `Telegram (@${session.username || "direct_client"})${
+            session.leadDraft.handleOrEmail ? ` / ${session.leadDraft.handleOrEmail}` : ""
+          }`,
           serviceRequested: session.leadDraft.serviceRequested,
           message:
             `[TELEGRAM AGENT INTAKE - COMPREHENSIVE]\n` +
-            `• Service: ${session.leadDraft.serviceRequested}\n` +
+            `• Capability: ${session.leadDraft.serviceRequested}\n` +
             `• Brief: ${session.leadDraft.problemBrief}\n` +
             `• Target Timeline: ${session.leadDraft.timeline}\n` +
-            `• Telegram Chat ID: ${session.chatId}\n` +
-            `• Captured via Live Telegram Agent Engine.`,
+            `• Telegram Chat ID: ${session.chatId}`,
         });
 
-        logAuditAction(
-          "TELEGRAM_LEAD_CAPTURED",
-          "INQUIRY",
-          inquiryCreated.id,
-          "telegram-agent",
-          { chatId: session.chatId, service: session.leadDraft.serviceRequested }
-        );
-
-        void notifyAdminOnTelegram({
-          id: inquiryCreated.id,
-          name: inquiryCreated.name,
-          service: inquiryCreated.serviceRequested,
-          contact: inquiryCreated.contactMethod,
-          brief: session.leadDraft.problemBrief || raw,
-        });
+        await Promise.allSettled([
+          logAuditAction("TELEGRAM_LEAD_CAPTURED", "INQUIRY", inquiryCreated.id, "telegram-agent", {
+            chatId: session.chatId,
+            service: session.leadDraft.serviceRequested,
+          }),
+          notifyAdminOnTelegram({
+            id: inquiryCreated.id,
+            name: inquiryCreated.name,
+            service: inquiryCreated.serviceRequested,
+            contact: inquiryCreated.contactMethod,
+            brief: session.leadDraft.problemBrief || raw,
+          }),
+        ]);
 
         session.inquiryId = inquiryCreated.id;
         session.phase = "CONFIRMED";
 
         replyText =
-          `✅ Project brief logged directly to Samarth's Command Center!\n\n` +
-          `• Target: ${session.leadDraft.serviceRequested}\n` +
+          `Project brief logged to Samarth's Command Center (#${inquiryCreated.id.slice(-6)}).\n\n` +
+          `• Track: ${session.leadDraft.serviceRequested}\n` +
           `• Timeline: ${session.leadDraft.timeline}\n` +
-          `• Direct Contact: ${session.leadDraft.handleOrEmail || `@${session.username}`}\n\n` +
-          `Samarth personally inspects every specification and will follow up with you within 24 hours with an architectural blueprint and scope breakdown.\n\n` +
-          `📅 Want to pick a time to discuss right away? Schedule a 15-minute architecture call directly here: ${CONTACT_CONFIG.CAL_URL}`;
+          `• Contact: ${session.leadDraft.handleOrEmail || `@${session.username || "telegram"}`}\n\n` +
+          `Book a 15-minute architecture call anytime: ${CONTACT_CONFIG.CAL_URL}`;
       } else {
         session.phase = "QUALIFICATION";
         replyText =
-          `Understood! For ${matched.title}, Samarth focuses on ${matched.deliverables[0].toLowerCase()} and ${matched.deliverables[1].toLowerCase()}.\n\n` +
-          `To finalize your brief for Samarth:\n` +
-          `1. What is your target launch timeline (e.g. 2 weeks, ASAP, end of month)?\n` +
-          `2. What is your best contact email or handle if you prefer follow-up outside Telegram?`;
+          `Got it — that aligns with ${matched.title} (${matched.tagline}).\n\n` +
+          `To log your brief cleanly for Samarth:\n` +
+          `1. What is your target timeline (e.g. ASAP, 2 weeks, this month)?\n` +
+          `2. What is your best email or handle for follow-up?`;
       }
       break;
     }
 
     case "QUALIFICATION": {
-      // Append additional context if provided
       if (!session.leadDraft.timeline && extractedTimeline) {
         session.leadDraft.timeline = extractedTimeline;
       } else if (!session.leadDraft.timeline) {
@@ -474,7 +566,6 @@ export async function executeAgentTurn(
         session.leadDraft.handleOrEmail = extractedEmail || extractedHandle;
       }
 
-      // If user hasn't explicitly supplied contact, fallback to Telegram handle or Chat ID
       const contactInfo =
         session.leadDraft.handleOrEmail ||
         (session.username ? `@${session.username}` : `Telegram ID: ${session.chatId}`);
@@ -484,74 +575,72 @@ export async function executeAgentTurn(
         session.firstName ||
         (session.username ? `@${session.username}` : "Telegram Client");
 
-      leadQualified = true;
-      inquiryCreated = await createInquiry({
-        name: clientName,
-        email: session.leadDraft.handleOrEmail?.includes("@") && !session.leadDraft.handleOrEmail.startsWith("@")
-          ? session.leadDraft.handleOrEmail
-          : undefined,
-        contactMethod: `Telegram (@${session.username || "direct_client"})${session.leadDraft.handleOrEmail ? ` / ${session.leadDraft.handleOrEmail}` : ""}`,
-        serviceRequested: session.leadDraft.serviceRequested || "Custom System Engineering",
-        message:
-          `[TELEGRAM AGENT INTAKE]\n` +
-          `• Service: ${session.leadDraft.serviceRequested || "Custom System Engineering"}\n` +
-          `• Brief: ${session.leadDraft.problemBrief || "Direct conversation intake"}\n` +
-          `• Additional Notes: ${raw}\n` +
-          `• Target Timeline: ${session.leadDraft.timeline || "Not specified"}\n` +
-          `• Telegram Chat ID: ${session.chatId}\n` +
-          `• Contact: ${contactInfo}\n` +
-          `• Captured via Live Telegram Agent Engine.`,
-      });
+      if (!session.inquiryId) {
+        leadQualified = true;
+        inquiryCreated = await createInquiry({
+          name: clientName,
+          email:
+            session.leadDraft.handleOrEmail?.includes("@") &&
+            !session.leadDraft.handleOrEmail.startsWith("@")
+              ? session.leadDraft.handleOrEmail
+              : undefined,
+          contactMethod: `Telegram (@${session.username || "direct_client"})${
+            session.leadDraft.handleOrEmail ? ` / ${session.leadDraft.handleOrEmail}` : ""
+          }`,
+          serviceRequested: session.leadDraft.serviceRequested || "Custom System Engineering",
+          message:
+            `[TELEGRAM AGENT INTAKE]\n` +
+            `• Track: ${session.leadDraft.serviceRequested || "Custom System Engineering"}\n` +
+            `• Brief: ${session.leadDraft.problemBrief || "Direct conversation intake"}\n` +
+            `• Additional Notes: ${raw}\n` +
+            `• Target Timeline: ${session.leadDraft.timeline || "Not specified"}\n` +
+            `• Telegram Chat ID: ${session.chatId}\n` +
+            `• Contact: ${contactInfo}`,
+        });
 
-      logAuditAction(
-        "TELEGRAM_LEAD_CAPTURED",
-        "INQUIRY",
-        inquiryCreated.id,
-        "telegram-agent",
-        { chatId: session.chatId, service: session.leadDraft.serviceRequested }
-      );
+        await Promise.allSettled([
+          logAuditAction("TELEGRAM_LEAD_CAPTURED", "INQUIRY", inquiryCreated.id, "telegram-agent", {
+            chatId: session.chatId,
+            service: session.leadDraft.serviceRequested,
+          }),
+          notifyAdminOnTelegram({
+            id: inquiryCreated.id,
+            name: inquiryCreated.name,
+            service: inquiryCreated.serviceRequested,
+            contact: inquiryCreated.contactMethod,
+            brief: session.leadDraft.problemBrief || raw,
+          }),
+        ]);
 
-      void notifyAdminOnTelegram({
-        id: inquiryCreated.id,
-        name: inquiryCreated.name,
-        service: inquiryCreated.serviceRequested,
-        contact: inquiryCreated.contactMethod,
-        brief: session.leadDraft.problemBrief || raw,
-      });
+        session.inquiryId = inquiryCreated.id;
+      }
 
-      session.inquiryId = inquiryCreated.id;
       session.phase = "CONFIRMED";
 
       replyText =
-        `✅ Your project brief has been logged directly into Samarth's Command Center!\n\n` +
-        `• System: ${session.leadDraft.serviceRequested}\n` +
+        `Your project brief is logged in Samarth's Command Center!\n\n` +
+        `• Track: ${session.leadDraft.serviceRequested}\n` +
         `• Timeline: ${session.leadDraft.timeline}\n` +
-        `• Reference ID: #${inquiryCreated.id.slice(-6)}\n\n` +
-        `Samarth personally reviews all requirements and will follow up with you within 24 hours with an architectural blueprint.\n\n` +
-        `📅 Lock in a 15-minute architecture slot directly on his live calendar: ${CONTACT_CONFIG.CAL_URL}\n` +
-        `💬 Or message Samarth directly on Telegram: ${CONTACT_CONFIG.TELEGRAM_PERSONAL_HANDLE} (${CONTACT_CONFIG.TELEGRAM_PERSONAL_URL})\n\n` +
-        `If you have any additional links, repos, or documents, feel free to send them here anytime!`;
+        `• Reference: #${(session.inquiryId || "logged").slice(-6)}\n\n` +
+        `Schedule a 15-minute architecture call directly on Cal.com: ${CONTACT_CONFIG.CAL_URL}\n` +
+        `Or message Samarth directly on Telegram: ${CONTACT_CONFIG.TELEGRAM_PERSONAL_HANDLE} (${CONTACT_CONFIG.TELEGRAM_PERSONAL_URL})`;
       break;
     }
 
     case "CONFIRMED": {
-      // User sent further messages after confirmation
       if (faqAnswer) {
-        replyText = `${faqAnswer}\n\nYour earlier project brief is already saved in Samarth's queue. Anything else you'd like to attach?`;
+        replyText = `${faqAnswer}\n\nYour project brief is already saved. Send any extra repo links or notes here anytime.`;
       } else {
-        replyText =
-          `Got it! I've noted this additional detail for your project brief. Samarth will review it alongside your inquiry.`;
+        replyText = `Noted! Your brief is saved and Samarth will review this alongside your inquiry.`;
       }
       break;
     }
   }
 
-  // Record deterministic turn into session history
   if (!session.history) session.history = [];
   session.history.push({ role: "user", text: raw });
   session.history.push({ role: "model", text: replyText });
-
-  const latencyMs = Date.now() - startTime;
+  await saveSession(session);
 
   return {
     replyText,
@@ -559,6 +648,6 @@ export async function executeAgentTurn(
     leadDraft: session.leadDraft,
     leadQualified,
     inquiryCreated,
-    latencyMs,
+    latencyMs: Date.now() - startTime,
   };
 }

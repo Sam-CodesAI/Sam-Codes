@@ -6,12 +6,12 @@ export interface SessionPayload {
   jti: string; // Unique token identifier
 }
 
-const DEFAULT_SECRET = "";
+export const ADMIN_SESSION_COOKIE = "sam_codes_cmd_session";
 
 function getMasterSecret(): string {
-  const secret = process.env.ADMIN_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || DEFAULT_SECRET;
-  if (!secret) {
-    throw new Error("Server misconfiguration: master secret not set");
+  const secret = process.env.ADMIN_SECRET_KEY;
+  if (!secret || !secret.trim()) {
+    throw new Error("Server misconfiguration: ADMIN_SECRET_KEY not set");
   }
   return secret;
 }
@@ -20,12 +20,7 @@ function getMasterSecret(): string {
  * Base64URL encode a Uint8Array or UTF-8 string
  */
 function toBase64Url(input: Uint8Array | string): string {
-  let bytes: Uint8Array;
-  if (typeof input === "string") {
-    bytes = new TextEncoder().encode(input);
-  } else {
-    bytes = input;
-  }
+  const bytes = typeof input === "string" ? new TextEncoder().encode(input) : input;
 
   let binary = "";
   for (let i = 0; i < bytes.length; i++) {
@@ -55,17 +50,13 @@ function fromBase64Url(str: string): Uint8Array {
 }
 
 /**
- * Generate a random UUID compatible with Edge and Node runtimes
+ * Generate a cryptographically secure UUID using Web Crypto.
  */
 function generateUuid(): string {
-  if (typeof crypto !== "undefined" && crypto.randomUUID) {
-    return crypto.randomUUID();
+  if (typeof crypto === "undefined" || typeof crypto.randomUUID !== "function") {
+    throw new Error("Cryptographic UUID generator unavailable");
   }
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    const v = c === "x" ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
+  return crypto.randomUUID();
 }
 
 /**
@@ -154,21 +145,37 @@ export async function verifySessionToken(token: string): Promise<{
 
     const payloadBytes = fromBase64Url(encodedPayload);
     const payloadStr = new TextDecoder().decode(payloadBytes);
-    const payload: SessionPayload = JSON.parse(payloadStr);
+    const payload = JSON.parse(payloadStr) as Partial<SessionPayload>;
+
+    if (
+      typeof payload.sub !== "string" ||
+      !payload.sub.trim() ||
+      (payload.role !== "super_admin" && payload.role !== "admin") ||
+      typeof payload.jti !== "string" ||
+      !payload.jti.trim() ||
+      typeof payload.exp !== "number" ||
+      !Number.isFinite(payload.exp) ||
+      payload.exp <= 0 ||
+      typeof payload.iat !== "number" ||
+      !Number.isFinite(payload.iat) ||
+      payload.iat <= 0
+    ) {
+      return { valid: false, error: "Missing or invalid token claims" };
+    }
 
     const nowInSec = Math.floor(Date.now() / 1000);
 
-    // Check expiration with 30s allowable clock skew
-    if (payload.exp && nowInSec > payload.exp + 30) {
+    // Mandatory expiration check with 30s allowable clock skew
+    if (nowInSec > payload.exp + 30) {
       return { valid: false, error: "Token expired" };
     }
 
-    // Check issued at with 60s future drift allowance
-    if (payload.iat && payload.iat > nowInSec + 60) {
+    // Mandatory issued-at check with 60s future drift allowance
+    if (payload.iat > nowInSec + 60) {
       return { valid: false, error: "Token issued in future" };
     }
 
-    return { valid: true, payload };
+    return { valid: true, payload: payload as SessionPayload };
   } catch (err) {
     return { valid: false, error: err instanceof Error ? err.message : "Verification error" };
   }

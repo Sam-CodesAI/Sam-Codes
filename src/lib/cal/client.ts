@@ -62,6 +62,9 @@ export async function getAvailableSlots(
 
   const url = `${CAL_API_BASE}/slots/available?eventTypeId=${eventTypeId}&startTime=${startIso}&endTime=${endIso}`;
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 3500);
+
   try {
     const res = await fetch(url, {
       headers: {
@@ -70,6 +73,7 @@ export async function getAvailableSlots(
         "Content-Type": "application/json",
       },
       next: { revalidate: 60 },
+      signal: controller.signal,
     });
 
     if (!res.ok) {
@@ -103,6 +107,8 @@ export async function getAvailableSlots(
   } catch (err) {
     console.error("[Cal.com] Error fetching available slots:", err);
     return [];
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -127,17 +133,22 @@ export async function createCalBooking(
       email: params.email,
       timeZone: params.timeZone || "Asia/Calcutta",
     },
+    ...(params.notes ? { metadata: { notes: params.notes } } : {}),
   };
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
 
   try {
     const res = await fetch(url, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${apiKey}`,
-        "cal-api-version": "2024-06-14",
+        "cal-api-version": DEFAULT_CAL_VERSION,
         "Content-Type": "application/json",
       },
       body: JSON.stringify(payload),
+      signal: controller.signal,
     });
 
     const data = (await res.json()) as CreateBookingResponse;
@@ -145,6 +156,8 @@ export async function createCalBooking(
   } catch (err) {
     console.error("[Cal.com] Error creating booking:", err);
     return { status: "error", error: (err as Error).message };
+  } finally {
+    clearTimeout(timer);
   }
 }
 

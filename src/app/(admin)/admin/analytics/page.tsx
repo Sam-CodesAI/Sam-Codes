@@ -36,10 +36,13 @@ export default function AdminAnalyticsPage() {
     try {
       setIsLoading(true);
       const res = await fetch(`/api/admin/analytics?range=${days}`);
-      if (res.ok) {
-        const json = await res.json();
-        setData(json.summary);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || "Failed to load analytics telemetry", "error");
+        return;
       }
+      const json = await res.json();
+      setData(json.summary);
     } catch {
       showToast("Failed to load analytics telemetry", "error");
     } finally {
@@ -51,7 +54,6 @@ export default function AdminAnalyticsPage() {
     fetchAnalytics(rangeDays);
   }, [rangeDays]);
 
-  // Max views in timeline for SVG scaling
   const maxViews = Math.max(...(data?.timeline.map((t) => t.views) || [1]), 1);
 
   return (
@@ -65,14 +67,13 @@ export default function AdminAnalyticsPage() {
               <span>Real-Time Telemetry</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              Traffic & Conversions
+              Traffic &amp; Conversions
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 font-mono">
-              Privacy-first local analytics. Real visitor sessions with zero tracking cookies or fabrication.
+              Privacy-first analytics. Real visitor sessions stored in Supabase with zero tracking cookies.
             </p>
           </div>
 
-          {/* Time range selector */}
           <div className="flex items-center gap-1.5 bg-white/[0.03] p-1 rounded-xl border border-white/[0.06] self-start sm:self-auto">
             {[
               { label: "Today", days: 1 },
@@ -152,7 +153,6 @@ export default function AdminAnalyticsPage() {
             </div>
           </div>
 
-          {/* SVG Bar / Timeline Visualizer */}
           <div className="pt-4 pb-2">
             {isLoading ? (
               <div className="h-44 flex items-center justify-center text-xs font-mono text-slate-500">
@@ -161,14 +161,12 @@ export default function AdminAnalyticsPage() {
             ) : data && data.timeline.length > 0 ? (
               <div className="h-44 flex items-end gap-2 sm:gap-4 overflow-x-auto pb-4 scrollbar-none">
                 {data.timeline.map((item, idx) => {
-                  const viewHeight = Math.max(
-                    Math.round((item.views / maxViews) * 120),
-                    8
-                  );
-                  const visitorHeight = Math.max(
-                    Math.round((item.visitors / maxViews) * 120),
-                    6
-                  );
+                  const viewHeight =
+                    item.views === 0 ? 0 : Math.max(Math.round((item.views / maxViews) * 120), 4);
+                  const visitorHeight =
+                    item.visitors === 0
+                      ? 0
+                      : Math.max(Math.round((item.visitors / maxViews) * 120), 4);
 
                   return (
                     <div
@@ -176,16 +174,22 @@ export default function AdminAnalyticsPage() {
                       className="flex-1 min-w-[32px] sm:min-w-[44px] flex flex-col items-center gap-1 group"
                     >
                       <div className="w-full flex items-end justify-center gap-1 h-32">
-                        {/* Views bar */}
                         <div
                           style={{ height: `${viewHeight}px` }}
-                          className="w-2 sm:w-3.5 bg-sky-400/80 group-hover:bg-sky-400 rounded-t transition-all"
+                          className={`w-2 sm:w-3.5 rounded-t transition-all ${
+                            viewHeight === 0
+                              ? "bg-white/[0.04]"
+                              : "bg-sky-400/80 group-hover:bg-sky-400"
+                          }`}
                           title={`${item.views} Views`}
                         />
-                        {/* Visitors bar */}
                         <div
                           style={{ height: `${visitorHeight}px` }}
-                          className="w-2 sm:w-3.5 bg-purple-400/80 group-hover:bg-purple-400 rounded-t transition-all"
+                          className={`w-2 sm:w-3.5 rounded-t transition-all ${
+                            visitorHeight === 0
+                              ? "bg-white/[0.04]"
+                              : "bg-purple-400/80 group-hover:bg-purple-400"
+                          }`}
                           title={`${item.visitors} Visitors`}
                         />
                       </div>
@@ -205,9 +209,8 @@ export default function AdminAnalyticsPage() {
           </div>
         </div>
 
-        {/* 2-Column Breakdown (Sources & Devices) */}
+        {/* 2-Column Breakdown */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Acquisition Sources */}
           <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-4">
             <div className="flex items-center gap-2">
               <Compass size={16} className="text-sky-400" />
@@ -237,7 +240,6 @@ export default function AdminAnalyticsPage() {
             </div>
           </div>
 
-          {/* Device Breakdown */}
           <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-4">
             <div className="flex items-center gap-2">
               <Smartphone size={16} className="text-purple-400" />
@@ -279,7 +281,7 @@ export default function AdminAnalyticsPage() {
         <div className="p-4 rounded-xl bg-white/[0.01] border border-white/[0.04] flex items-center gap-3 text-xs font-mono text-slate-400">
           <ShieldCheck size={16} className="text-emerald-400 shrink-0" />
           <span>
-            Telemetry is privacy-first: No third-party cookies, no PII stored, fully compliant with international privacy frameworks.
+            Privacy-first analytics: zero third-party cookies and zero client PII stored in telemetry events.
           </span>
         </div>
       </div>

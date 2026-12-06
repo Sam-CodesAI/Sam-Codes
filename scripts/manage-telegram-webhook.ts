@@ -12,7 +12,7 @@
  */
 
 const DEFAULT_WEBHOOK_URL = "https://sam-codes.vercel.app/api/telegram/webhook";
-const DEFAULT_SEND_URL = "https://sam-codes.vercel.app/api/telegram/send";
+const DEFAULT_SEND_URL = "https://sam-codes.vercel.app/api/admin/telegram/send";
 
 interface WebhookInfoResult {
   url: string;

@@ -16,10 +16,13 @@ export default function StatusBadge({ status, className = "" }: StatusBadgeProps
     case "WON":
     case "HEALTHY":
     case "OPERATIONAL":
+    case "CONFIGURED":
+    case "ACTIVE":
       colorClasses = "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
       break;
     case "NEW":
     case "BUILDING":
+    case "IN DEVELOPMENT":
     case "ACTIVE RESEARCH":
     case "EXPERIMENT":
     case "EXPERIMENTING":
@@ -34,7 +37,12 @@ export default function StatusBadge({ status, className = "" }: StatusBadgeProps
       break;
     case "TESTING":
     case "VERIFIED":
+    case "EXPERIMENTAL":
       colorClasses = "bg-purple-500/10 text-purple-400 border-purple-500/30";
+      break;
+    case "NOT CONFIGURED":
+    case "DISABLED":
+      colorClasses = "bg-slate-800/80 text-slate-400 border-slate-700";
       break;
     case "ARCHIVED":
     case "LOST":

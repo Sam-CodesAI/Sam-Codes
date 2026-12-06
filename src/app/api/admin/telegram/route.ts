@@ -16,6 +16,28 @@ import { resolveGeminiApiKey } from "@/lib/gemini/client";
 
 export const runtime = "nodejs";
 
+function isSafeWebhookUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    if (
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host === "0.0.0.0" ||
+      host.startsWith("10.") ||
+      host.startsWith("192.168.") ||
+      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
+      host.endsWith(".local")
+    ) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * GET: Bot status, Webhook status, and active simulation sessions.
  */
@@ -42,14 +64,17 @@ export async function GET(): Promise<NextResponse> {
       if (whRes.ok) webhookInfo = whRes.result;
     }
 
-    const [geminiKey] = await Promise.all([resolveGeminiApiKey()]);
+    const [geminiKey, activeSessions] = await Promise.all([
+      resolveGeminiApiKey(),
+      getActiveSessionCount(),
+    ]);
 
     return NextResponse.json({
       configured: hasToken,
       hasSecret,
       botInfo,
       webhookInfo,
-      activeSessions: getActiveSessionCount(),
+      activeSessions,
       webhookEndpoint: "/api/telegram/webhook",
       geminiConfigured: !!geminiKey,
     });
@@ -71,41 +96,48 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   try {
     const body = (await req.json()) as {
       action?: "simulate" | "set_webhook" | "reset_session";
-      message?: string;
+      message?: unknown;
       chatId?: string | number;
       username?: string;
       firstName?: string;
-      webhookUrl?: string;
+      webhookUrl?: unknown;
     };
 
     if (body.action === "set_webhook") {
-      if (!body.webhookUrl) {
-        return NextResponse.json({ error: "webhookUrl is required" }, { status: 400 });
+      const webhookUrl = typeof body.webhookUrl === "string" ? body.webhookUrl.trim() : "";
+      if (!webhookUrl || !isSafeWebhookUrl(webhookUrl)) {
+        return NextResponse.json(
+          { error: "A valid public HTTPS webhookUrl is required." },
+          { status: 400 }
+        );
       }
       const config = await resolveTelegramConfig();
       const secret = process.env.TELEGRAM_WEBHOOK_SECRET || config.webhookSecret;
-      const res = await setTelegramWebhook(body.webhookUrl, secret, config.botToken);
+      const res = await setTelegramWebhook(webhookUrl, secret, config.botToken);
       return NextResponse.json(res);
     }
 
     const chatId = body.chatId || "admin-simulation-test";
 
     if (body.action === "reset_session") {
-      resetSession(chatId);
+      await resetSession(chatId);
       return NextResponse.json({ success: true, message: `Session reset for chat ${chatId}` });
     }
 
-    // Default action: simulate a turn
-    if (!body.message) {
-      return NextResponse.json({ error: "message is required to simulate" }, { status: 400 });
+    const message = typeof body.message === "string" ? body.message.trim() : "";
+    if (!message || message.length > 4000) {
+      return NextResponse.json(
+        { error: "A valid message (1-4000 chars) is required to simulate" },
+        { status: 400 }
+      );
     }
 
-    const result = await executeAgentTurn(chatId, body.message, {
-      username: body.username || "admin_tester",
-      firstName: body.firstName || "Tester",
+    const result = await executeAgentTurn(chatId, message, {
+      username: typeof body.username === "string" ? body.username : "admin_tester",
+      firstName: typeof body.firstName === "string" ? body.firstName : "Tester",
     });
 
-    const activeSession = getOrCreateSession(chatId);
+    const activeSession = await getOrCreateSession(chatId);
 
     return NextResponse.json({
       success: true,

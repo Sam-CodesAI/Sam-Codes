@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import { AlertTriangle, CheckCircle2, X } from "lucide-react";
 
 export interface ConfirmDialogProps {
@@ -28,14 +28,30 @@ export default function ConfirmDialog({
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  useEffect(() => {
+    if (!isOpen || isLoading) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onCancel();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, isLoading, onCancel]);
+
   if (!isOpen) return null;
 
   const isDanger = isDestructive || confirmVariant === "danger";
+  const loadingText = isDanger ? "Deleting..." : "Processing...";
 
   return (
     <div
       role="dialog"
       aria-modal="true"
+      onClick={() => {
+        if (!isLoading) onCancel();
+      }}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fade-in"
     >
       <div
@@ -45,7 +61,9 @@ export default function ConfirmDialog({
         <button
           type="button"
           onClick={onCancel}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
+          disabled={isLoading}
+          aria-label="Close dialog"
+          className="absolute top-4 right-4 p-2 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer disabled:opacity-50"
         >
           <X size={16} />
         </button>
@@ -72,7 +90,7 @@ export default function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={isLoading}
-            className="px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white text-xs font-mono transition-colors cursor-pointer min-h-[44px]"
+            className="px-4 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white text-xs font-mono transition-colors cursor-pointer min-h-[44px] disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -80,13 +98,13 @@ export default function ConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={isLoading}
-            className={`px-5 py-2 rounded-full text-xs font-mono font-bold transition-all cursor-pointer min-h-[44px] ${
+            className={`px-5 py-2 rounded-full text-xs font-mono font-bold transition-all cursor-pointer min-h-[44px] disabled:opacity-50 ${
               isDanger
                 ? "bg-rose-600 hover:bg-rose-500 text-white shadow-lg shadow-rose-600/20"
                 : "bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/20"
             }`}
           >
-            {isLoading ? "Deleting..." : confirmLabel}
+            {isLoading ? loadingText : confirmLabel}
           </button>
         </div>
       </div>

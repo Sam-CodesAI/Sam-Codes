@@ -1,69 +1,42 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { ADMIN_SESSION_COOKIE } from "@/lib/auth-service";
-import { verifySessionToken } from "@/lib/auth-token";
+import { verifyAdminSession } from "@/lib/auth-service";
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  // Allow login endpoint and public routes
   const isLoginPage = pathname === "/admin/login";
   const isLoginApi = pathname === "/api/admin/login";
 
-  // Check admin session cookie
-  const sessionCookie = req.cookies.get(ADMIN_SESSION_COOKIE)?.value;
-  const authResult = sessionCookie ? await verifySessionToken(sessionCookie) : { valid: false };
-  const isAuthenticated = authResult.valid;
-
-  // 1. If visiting /admin/login while already authenticated -> redirect to /admin
-  if (isLoginPage) {
-    if (isAuthenticated) {
-      return NextResponse.redirect(new URL("/admin", req.url));
-    }
-    return NextResponse.next();
-  }
-
-  // 2. Protect Admin UI Routes (/admin/*)
-  if (pathname.startsWith("/admin")) {
-    if (!isAuthenticated) {
-      const loginUrl = new URL("/admin/login", req.url);
-      loginUrl.searchParams.set("next", pathname);
-      return NextResponse.redirect(loginUrl);
-    }
-    return NextResponse.next();
-  }
-
-  // 3. Protect Admin API Routes (/api/admin/*)
+  // Fail-closed CSRF validation on ALL mutating Admin API requests (including /api/admin/login)
   if (pathname.startsWith("/api/admin")) {
-    if (isLoginApi) {
-      return NextResponse.next();
-    }
-
-    if (!isAuthenticated) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: {
-            message: "Unauthorized. Valid administrative session required.",
-            code: "UNAUTHORIZED",
-            requestId: `req_${Date.now().toString(36)}`,
-          },
-        },
-        { status: 401 }
-      );
-    }
-
-    // CSRF Protection on Mutating Admin Requests
     const method = req.method.toUpperCase();
     if (["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
       const origin = req.headers.get("origin");
-      const host = req.headers.get("host");
+      const rawHost = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
+      const expectedHost = rawHost.split(",")[0]?.trim();
 
-      if (origin && host) {
-        try {
-          const originHost = new URL(origin).host;
-          if (originHost !== host) {
-            return NextResponse.json(
+      if (!origin || !expectedHost) {
+        return addSecurityHeaders(
+          NextResponse.json(
+            {
+              success: false,
+              error: {
+                message: "CSRF validation failed: Origin header required.",
+                code: "CSRF_ERROR",
+                requestId: `req_${Date.now().toString(36)}`,
+              },
+            },
+            { status: 403 }
+          )
+        );
+      }
+
+      try {
+        const originHost = new URL(origin).host;
+        if (originHost !== expectedHost) {
+          return addSecurityHeaders(
+            NextResponse.json(
               {
                 success: false,
                 error: {
@@ -73,10 +46,12 @@ export async function proxy(req: NextRequest) {
                 },
               },
               { status: 403 }
-            );
-          }
-        } catch {
-          return NextResponse.json(
+            )
+          );
+        }
+      } catch {
+        return addSecurityHeaders(
+          NextResponse.json(
             {
               success: false,
               error: {
@@ -86,9 +61,54 @@ export async function proxy(req: NextRequest) {
               },
             },
             { status: 403 }
-          );
-        }
+          )
+        );
       }
+    }
+  }
+
+  // Verify admin session using shared verifyAdminSession() (Supabase Auth or HMAC cookie + authorized email directory)
+  const session = await verifyAdminSession();
+  const isAuthenticated = session.authenticated;
+
+  // 1. If visiting /admin/login while already authenticated -> redirect to /admin
+  if (isLoginPage) {
+    if (isAuthenticated) {
+      return addSecurityHeaders(NextResponse.redirect(new URL("/admin", req.url)));
+    }
+    return addSecurityHeaders(NextResponse.next());
+  }
+
+  // 2. Protect Admin UI Routes (/admin/*)
+  if (pathname.startsWith("/admin")) {
+    if (!isAuthenticated) {
+      const loginUrl = new URL("/admin/login", req.url);
+      loginUrl.searchParams.set("next", pathname);
+      return addSecurityHeaders(NextResponse.redirect(loginUrl));
+    }
+    return addSecurityHeaders(NextResponse.next());
+  }
+
+  // 3. Protect Admin API Routes (/api/admin/*)
+  if (pathname.startsWith("/api/admin")) {
+    if (isLoginApi) {
+      return addSecurityHeaders(NextResponse.next());
+    }
+
+    if (!isAuthenticated) {
+      return addSecurityHeaders(
+        NextResponse.json(
+          {
+            success: false,
+            error: {
+              message: "Unauthorized. Valid administrative session required.",
+              code: "UNAUTHORIZED",
+              requestId: `req_${Date.now().toString(36)}`,
+            },
+          },
+          { status: 401 }
+        )
+      );
     }
 
     return addSecurityHeaders(NextResponse.next());

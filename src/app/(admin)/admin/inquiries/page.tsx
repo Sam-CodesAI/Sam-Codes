@@ -45,26 +45,35 @@ function InquiriesContent() {
   const [isSavingNotes, setIsSavingNotes] = useState(false);
   const [inquiryToDelete, setInquiryToDelete] = useState<Inquiry | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [pendingSwitchInquiry, setPendingSwitchInquiry] = useState<Inquiry | null>(null);
+
+  const hasUnsavedNotes =
+    selectedInquiry !== null &&
+    editingNotes !== (selectedInquiry.privateNotes || "");
 
   const fetchInquiries = async () => {
     try {
       setIsLoading(true);
       const res = await fetch("/api/admin/inquiries");
-      if (res.ok) {
-        const data = await res.json();
-        const inqs: Inquiry[] = data.inquiries || [];
-        setInquiries(inqs);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || "Failed to load inquiries", "error");
+        return;
+      }
 
-        if (highlightedId) {
-          const match = inqs.find((i) => i.id === highlightedId);
-          if (match) {
-            setSelectedInquiry(match);
-            setEditingNotes(match.privateNotes || "");
-          }
-        } else if (inqs.length > 0 && !selectedInquiry && window.innerWidth >= 1024) {
-          setSelectedInquiry(inqs[0]);
-          setEditingNotes(inqs[0].privateNotes || "");
+      const data = await res.json();
+      const inqs: Inquiry[] = data.inquiries || [];
+      setInquiries(inqs);
+
+      if (highlightedId) {
+        const match = inqs.find((i) => i.id === highlightedId);
+        if (match) {
+          setSelectedInquiry(match);
+          setEditingNotes(match.privateNotes || "");
         }
+      } else if (inqs.length > 0 && !selectedInquiry && window.innerWidth >= 1024) {
+        setSelectedInquiry(inqs[0]);
+        setEditingNotes(inqs[0].privateNotes || "");
       }
     } catch {
       showToast("Failed to load inquiries", "error");
@@ -77,9 +86,18 @@ function InquiriesContent() {
     fetchInquiries();
   }, [highlightedId]);
 
-  const handleSelectInquiry = (inq: Inquiry) => {
+  const applySelectedInquiry = (inq: Inquiry) => {
     setSelectedInquiry(inq);
     setEditingNotes(inq.privateNotes || "");
+  };
+
+  const handleSelectInquiry = (inq: Inquiry) => {
+    if (selectedInquiry?.id === inq.id) return;
+    if (hasUnsavedNotes) {
+      setPendingSwitchInquiry(inq);
+      return;
+    }
+    applySelectedInquiry(inq);
   };
 
   const handleUpdateStatus = async (status: Inquiry["status"]) => {
@@ -94,13 +112,17 @@ function InquiriesContent() {
         }),
       });
 
-      if (res.ok) {
-        setInquiries((prev) =>
-          prev.map((i) => (i.id === selectedInquiry.id ? { ...i, status } : i))
-        );
-        setSelectedInquiry((prev) => (prev ? { ...prev, status } : null));
-        showToast(`Status updated to ${status}`, "success");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || "Failed to update status", "error");
+        return;
       }
+
+      setInquiries((prev) =>
+        prev.map((i) => (i.id === selectedInquiry.id ? { ...i, status } : i))
+      );
+      setSelectedInquiry((prev) => (prev ? { ...prev, status } : null));
+      showToast(`Status updated to ${status}`, "success");
     } catch {
       showToast("Failed to update status", "error");
     }
@@ -120,17 +142,21 @@ function InquiriesContent() {
         }),
       });
 
-      if (res.ok) {
-        setInquiries((prev) =>
-          prev.map((i) =>
-            i.id === selectedInquiry.id ? { ...i, privateNotes: editingNotes } : i
-          )
-        );
-        setSelectedInquiry((prev) =>
-          prev ? { ...prev, privateNotes: editingNotes } : null
-        );
-        showToast("Private note saved", "success");
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || "Failed to save note", "error");
+        return;
       }
+
+      setInquiries((prev) =>
+        prev.map((i) =>
+          i.id === selectedInquiry.id ? { ...i, privateNotes: editingNotes } : i
+        )
+      );
+      setSelectedInquiry((prev) =>
+        prev ? { ...prev, privateNotes: editingNotes } : null
+      );
+      showToast("Private note saved", "success");
     } catch {
       showToast("Failed to save note", "error");
     } finally {
@@ -142,18 +168,24 @@ function InquiriesContent() {
     if (!inquiryToDelete) return;
     setIsDeleting(true);
     try {
-      const res = await fetch(`/api/admin/inquiries?id=${inquiryToDelete.id}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(
+        `/api/admin/inquiries?id=${encodeURIComponent(inquiryToDelete.id)}`,
+        { method: "DELETE" }
+      );
 
-      if (res.ok) {
-        setInquiries((prev) => prev.filter((i) => i.id !== inquiryToDelete.id));
-        if (selectedInquiry?.id === inquiryToDelete.id) {
-          setSelectedInquiry(null);
-        }
-        showToast("Inquiry deleted", "info");
-        setInquiryToDelete(null);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || "Failed to delete inquiry", "error");
+        return;
       }
+
+      setInquiries((prev) => prev.filter((i) => i.id !== inquiryToDelete.id));
+      if (selectedInquiry?.id === inquiryToDelete.id) {
+        setSelectedInquiry(null);
+        setEditingNotes("");
+      }
+      showToast("Inquiry deleted", "info");
+      setInquiryToDelete(null);
     } catch {
       showToast("Failed to delete inquiry", "error");
     } finally {
@@ -190,7 +222,7 @@ function InquiriesContent() {
               Client Inquiries
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 font-mono">
-              Triage inquiries, manage client communication stages, and record private deal notes.
+              Triage inquiries, manage pipeline stages, and record private deal notes.
             </p>
           </div>
 
@@ -216,26 +248,24 @@ function InquiriesContent() {
           </div>
 
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-            {["ALL", "NEW", "CONTACTED", "DISCUSSING", "PROPOSAL", "WON", "LOST"].map(
-              (status) => (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() => setStatusFilter(status)}
-                  className={`px-3 py-2 rounded-xl text-xs font-mono transition-all shrink-0 cursor-pointer min-h-[44px] ${
-                    statusFilter === status
-                      ? "bg-sky-500/10 text-sky-400 border border-sky-500/30 font-bold"
-                      : "bg-white/[0.02] text-slate-400 hover:text-white border border-white/[0.06]"
-                  }`}
-                >
-                  {status}
-                </button>
-              )
-            )}
+            {["ALL", ...STATUS_OPTIONS].map((status) => (
+              <button
+                key={status}
+                type="button"
+                onClick={() => setStatusFilter(status)}
+                className={`px-3 py-2 rounded-xl text-xs font-mono transition-all shrink-0 cursor-pointer min-h-[44px] ${
+                  statusFilter === status
+                    ? "bg-sky-500/10 text-sky-400 border border-sky-500/30 font-bold"
+                    : "bg-white/[0.02] text-slate-400 hover:text-white border border-white/[0.06]"
+                }`}
+              >
+                {status}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* 2-Column Layout (List + Detail Drawer) */}
+        {/* 2-Column Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* List Column */}
           <div
@@ -419,7 +449,9 @@ function InquiriesContent() {
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-mono text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
                       <FileEdit size={13} className="text-amber-400" />
-                      <span>Private Admin Notes</span>
+                      <span>
+                        Private Admin Notes{hasUnsavedNotes ? " (unsaved)" : ""}
+                      </span>
                     </span>
                     <button
                       type="button"
@@ -464,6 +496,22 @@ function InquiriesContent() {
           isLoading={isDeleting}
           onConfirm={handleDeleteConfirm}
           onCancel={() => setInquiryToDelete(null)}
+        />
+
+        {/* Unsaved Notes Switch Confirmation */}
+        <ConfirmDialog
+          isOpen={!!pendingSwitchInquiry}
+          title="Discard Unsaved Notes?"
+          message={`You have unsaved notes on ${selectedInquiry?.name}. Switch to ${pendingSwitchInquiry?.name} anyway?`}
+          confirmLabel="Discard & Switch"
+          confirmVariant="danger"
+          onConfirm={() => {
+            if (pendingSwitchInquiry) {
+              applySelectedInquiry(pendingSwitchInquiry);
+            }
+            setPendingSwitchInquiry(null);
+          }}
+          onCancel={() => setPendingSwitchInquiry(null)}
         />
       </div>
     </AdminShell>

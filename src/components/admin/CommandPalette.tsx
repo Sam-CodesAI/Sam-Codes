@@ -1,20 +1,16 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
   Search,
   LayoutDashboard,
-  FolderGit2,
   Inbox,
-  FileText,
-  User,
-  Sparkles,
   BarChart3,
+  MessageSquare,
   Settings,
   Activity,
   ExternalLink,
-  Plus,
   X,
 } from "lucide-react";
 
@@ -27,6 +23,22 @@ interface CommandItem {
   action?: () => void;
 }
 
+const COMMAND_ITEMS: CommandItem[] = [
+  { id: "overview", title: "Overview", category: "Ops & CRM", icon: LayoutDashboard, href: "/admin" },
+  { id: "inquiries", title: "Inquiries Pipeline", category: "Ops & CRM", icon: Inbox, href: "/admin/inquiries" },
+  { id: "analytics", title: "Analytics & Conversions", category: "Ops & CRM", icon: BarChart3, href: "/admin/analytics" },
+  { id: "assistant", title: "Ask Sam KB", category: "Ops & CRM", icon: MessageSquare, href: "/admin/assistant" },
+  { id: "integrations", title: "Integrations (Telegram · Cal · Resend · Gemini)", category: "Infrastructure", icon: Settings, href: "/admin/settings" },
+  { id: "system", title: "System Health & Audit Backup", category: "Infrastructure", icon: Activity, href: "/admin/system" },
+  {
+    id: "view-live",
+    title: "View Public Portfolio",
+    category: "External",
+    icon: ExternalLink,
+    action: () => window.open("/", "_blank"),
+  },
+];
+
 export default function CommandPalette({
   isOpen,
   onClose,
@@ -36,72 +48,92 @@ export default function CommandPalette({
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const selectedIndexRef = useRef(0);
 
-  const items: CommandItem[] = [
-    { id: "dashboard", title: "Overview Dashboard", category: "Navigation", icon: LayoutDashboard, href: "/admin" },
-    { id: "new-project", title: "Create New Project", category: "Actions", icon: Plus, href: "/admin/projects/new" },
-    { id: "projects", title: "Manage Projects & Case Studies", category: "Navigation", icon: FolderGit2, href: "/admin/projects" },
-    { id: "inquiries", title: "Review Leads & Inquiries", category: "Navigation", icon: Inbox, href: "/admin/inquiries" },
-    { id: "content", title: "Content Manager", category: "Navigation", icon: FileText, href: "/admin/content" },
-    { id: "profile", title: "Edit Builder Profile", category: "Content", icon: User, href: "/admin/profile" },
-    { id: "services", title: "Manage Services & Offerings", category: "Content", icon: Sparkles, href: "/admin/services" },
-    { id: "capabilities", title: "Edit Capabilities & Stack", category: "Content", icon: FileText, href: "/admin/capabilities" },
-    { id: "analytics", title: "View Traffic & Conversion Analytics", category: "Analytics", icon: BarChart3, href: "/admin/analytics" },
-    { id: "settings", title: "Site Configuration & Settings", category: "System", icon: Settings, href: "/admin/settings" },
-    { id: "system", title: "System Health & Audit Logs", category: "System", icon: Activity, href: "/admin/system" },
-    {
-      id: "view-live",
-      title: "View Live Public Website",
-      category: "External",
-      icon: ExternalLink,
-      action: () => window.open("/", "_blank"),
+  const filtered = useMemo(
+    () =>
+      COMMAND_ITEMS.filter(
+        (item) =>
+          item.title.toLowerCase().includes(query.toLowerCase()) ||
+          item.category.toLowerCase().includes(query.toLowerCase())
+      ),
+    [query]
+  );
+
+  const handleClose = useCallback(() => {
+    setQuery("");
+    selectedIndexRef.current = 0;
+    setSelectedIndex(0);
+    onClose();
+  }, [onClose]);
+
+  const handleSelect = useCallback(
+    (item: CommandItem) => {
+      if (item.href) router.push(item.href);
+      if (item.action) item.action();
+      handleClose();
     },
-  ];
-
-  const filtered = items.filter((item) =>
-    item.title.toLowerCase().includes(query.toLowerCase()) ||
-    item.category.toLowerCase().includes(query.toLowerCase())
+    [router, handleClose]
   );
 
   useEffect(() => {
+    selectedIndexRef.current = 0;
+    setSelectedIndex(0);
+  }, [query, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+      if (e.key === "Escape") {
         e.preventDefault();
-        if (isOpen) onClose();
-        else onClose(); // parent handles toggle
+        handleClose();
+        return;
       }
-      if (e.key === "Escape" && isOpen) {
-        onClose();
+
+      if (filtered.length === 0) return;
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        const next = (selectedIndexRef.current + 1) % filtered.length;
+        selectedIndexRef.current = next;
+        setSelectedIndex(next);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        const next = (selectedIndexRef.current - 1 + filtered.length) % filtered.length;
+        selectedIndexRef.current = next;
+        setSelectedIndex(next);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        const chosen = filtered[selectedIndexRef.current] || filtered[0];
+        if (chosen) handleSelect(chosen);
       }
     };
+
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, filtered, handleSelect, handleClose]);
 
   if (!isOpen) return null;
-
-  const handleSelect = (item: CommandItem) => {
-    if (item.href) router.push(item.href);
-    if (item.action) item.action();
-    onClose();
-  };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
+      aria-label="Command Palette"
+      onClick={handleClose}
       className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:pt-24 bg-black/80 backdrop-blur-md animate-fade-in"
     >
       <div
         className="w-full max-w-xl rounded-2xl bg-[#090d16] border border-white/[0.12] shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Search Input Bar */}
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.08] bg-white/[0.02]">
           <Search size={18} className="text-sky-400 shrink-0" />
           <input
             type="text"
-            placeholder="Type a command, section, or action..."
+            placeholder="Jump to route or action..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
@@ -109,27 +141,39 @@ export default function CommandPalette({
           />
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
+            aria-label="Close command palette"
             className="p-1 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
         </div>
 
-        {/* Results list */}
         <div className="overflow-y-auto p-2 space-y-1">
           {filtered.length > 0 ? (
-            filtered.map((item) => {
+            filtered.map((item, idx) => {
               const Icon = item.icon;
+              const isHighlighted = idx === selectedIndex;
               return (
                 <button
                   key={item.id}
                   type="button"
+                  onMouseEnter={() => setSelectedIndex(idx)}
                   onClick={() => handleSelect(item)}
-                  className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-white/[0.06] text-slate-300 hover:text-white transition-all text-left text-xs font-mono group cursor-pointer"
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all text-left text-xs font-mono group cursor-pointer ${
+                    isHighlighted
+                      ? "bg-sky-500/15 text-white border border-sky-500/30"
+                      : "text-slate-300 hover:bg-white/[0.06] hover:text-white border border-transparent"
+                  }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <div className="p-1.5 rounded-lg bg-white/[0.03] border border-white/[0.06] group-hover:border-sky-500/40 text-slate-400 group-hover:text-sky-400 transition-colors">
+                    <div
+                      className={`p-1.5 rounded-lg border transition-colors ${
+                        isHighlighted
+                          ? "bg-sky-500/15 border-sky-500/40 text-sky-400"
+                          : "bg-white/[0.03] border-white/[0.06] text-slate-400 group-hover:border-sky-500/40 group-hover:text-sky-400"
+                      }`}
+                    >
                       <Icon size={15} />
                     </div>
                     <span>{item.title}</span>
@@ -147,9 +191,8 @@ export default function CommandPalette({
           )}
         </div>
 
-        {/* Footer shortcuts */}
         <div className="px-4 py-2.5 border-t border-white/[0.06] bg-white/[0.01] flex items-center justify-between text-[10px] font-mono text-slate-400">
-          <span>Navigation: Arrow keys / Click</span>
+          <span>Navigate: ↑↓ / Enter / Click</span>
           <span>ESC to close</span>
         </div>
       </div>

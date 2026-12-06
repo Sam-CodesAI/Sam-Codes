@@ -3,29 +3,41 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  FolderGit2,
   Inbox,
   Eye,
   Activity,
   ArrowUpRight,
-  Sparkles,
   RefreshCw,
-  Plus,
-  Mail,
+  MessageSquare,
   Clock,
   ShieldCheck,
   ChevronRight,
   Layers,
   BarChart3,
   CheckCircle2,
+  Settings,
 } from "lucide-react";
 import AdminShell from "@/components/admin/AdminShell";
 import MetricCard from "@/components/admin/MetricCard";
 import StatusBadge from "@/components/admin/StatusBadge";
-import { ExtendedProject, Inquiry, AuditLog } from "@/lib/data-service";
+import { useToast } from "@/components/admin/ToastProvider";
+import { Inquiry, AuditLog } from "@/lib/data-service";
+
+interface SystemHealth {
+  database: string;
+  auth: string;
+  storage: string;
+  analytics: string;
+  askSam: string;
+  telegram: string;
+  cal: string;
+  resend: string;
+  version: string;
+  uptime: string;
+}
 
 interface DashboardData {
-  projects: ExtendedProject[];
+  knowledgeCount: number;
   inquiries: Inquiry[];
   analyticsSummary: {
     totalVisitors: number;
@@ -34,16 +46,11 @@ interface DashboardData {
     totalInquiries: number;
   };
   auditLogs: AuditLog[];
-  systemHealth: {
-    database: string;
-    auth: string;
-    storage: string;
-    version: string;
-    uptime: string;
-  };
+  systemHealth: SystemHealth;
 }
 
 export default function AdminOverviewPage() {
+  const { showToast } = useToast();
   const [data, setData] = useState<DashboardData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -51,29 +58,57 @@ export default function AdminOverviewPage() {
   const fetchDashboardData = async () => {
     try {
       setRefreshing(true);
-      const [projRes, inqRes, anaRes, sysRes] = await Promise.all([
-        fetch("/api/admin/projects"),
+      const [inqRes, anaRes, sysRes, astRes] = await Promise.all([
         fetch("/api/admin/inquiries"),
         fetch("/api/admin/analytics?range=7"),
         fetch("/api/admin/system"),
+        fetch("/api/admin/assistant"),
       ]);
 
-      const [projData, inqData, anaData, sysData] = await Promise.all([
-        projRes.ok ? projRes.json() : { projects: [] },
+      if (!inqRes.ok || !anaRes.ok || !sysRes.ok || !astRes.ok) {
+        showToast("Some telemetry endpoints failed to respond", "error");
+      }
+
+      const [inqData, anaData, sysData, astData] = await Promise.all([
         inqRes.ok ? inqRes.json() : { inquiries: [] },
-        anaRes.ok ? anaRes.json() : { summary: { totalVisitors: 0, totalPageViews: 0, totalSessions: 0, totalInquiries: 0 } },
-        sysRes.ok ? sysRes.json() : { health: { database: "Healthy", auth: "Healthy", storage: "Healthy", version: "1.2.0", uptime: "99.9%" }, auditLogs: [] },
+        anaRes.ok
+          ? anaRes.json()
+          : { summary: { totalVisitors: 0, totalPageViews: 0, totalSessions: 0, totalInquiries: 0 } },
+        sysRes.ok
+          ? sysRes.json()
+          : {
+              health: {
+                database: "Degraded",
+                auth: "Degraded",
+                storage: "Not configured",
+                analytics: "Disabled",
+                askSam: "Offline",
+                telegram: "Not configured",
+                cal: "Not configured",
+                resend: "Not configured",
+                version: "2.0.0",
+                uptime: "Unknown",
+              },
+              auditLogs: [],
+            },
+        astRes.ok ? astRes.json() : { knowledge: [] },
       ]);
 
       setData({
-        projects: projData.projects || [],
+        knowledgeCount: Array.isArray(astData.knowledge) ? astData.knowledge.length : 0,
         inquiries: inqData.inquiries || [],
-        analyticsSummary: anaData.summary || { totalVisitors: 0, totalPageViews: 0, totalSessions: 0, totalInquiries: 0 },
+        analyticsSummary: anaData.summary || {
+          totalVisitors: 0,
+          totalPageViews: 0,
+          totalSessions: 0,
+          totalInquiries: 0,
+        },
         auditLogs: sysData.auditLogs || [],
-        systemHealth: sysData.health || { database: "Healthy", auth: "Healthy", storage: "Healthy", version: "1.2.0", uptime: "99.9%" },
+        systemHealth: sysData.health,
       });
     } catch (err) {
       console.error("Failed to load dashboard data:", err);
+      showToast("Failed to load dashboard telemetry", "error");
     } finally {
       setIsLoading(false);
       setRefreshing(false);
@@ -85,8 +120,17 @@ export default function AdminOverviewPage() {
   }, []);
 
   const newInquiries = data?.inquiries.filter((i) => i.status === "NEW") || [];
-  const publishedProjects = data?.projects.filter((p) => p.status === "PUBLISHED" || p.status === "Shipped") || [];
-  const draftProjects = data?.projects.filter((p) => p.status === "DRAFT") || [];
+  const dbStatus = data?.systemHealth.database || "Checking...";
+  const askSamStatus = data?.systemHealth.askSam || "Checking...";
+  const healthLabel =
+    isLoading
+      ? "..."
+      : dbStatus === "Healthy" && askSamStatus === "Healthy"
+      ? "Healthy"
+      : dbStatus === "Degraded"
+      ? "Degraded"
+      : dbStatus;
+  const isHealthyOverview = dbStatus === "Healthy" && askSamStatus === "Healthy";
 
   return (
     <AdminShell>
@@ -95,16 +139,20 @@ export default function AdminOverviewPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  isHealthyOverview ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
+                }`}
+              />
               <span className="font-mono text-xs text-sky-400 tracking-widest uppercase">
-                Operating System // v1.2
+                Operating System // v{data?.systemHealth.version || "2.0.0"}
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              Command Center
+              Ops &amp; CRM Console
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 font-mono">
-              Welcome back, Samarth. All systems are operational.
+              Inquiries pipeline, analytics, Ask Sam KB, and Telegram / Cal.com / Resend operations.
             </p>
           </div>
 
@@ -116,16 +164,19 @@ export default function AdminOverviewPage() {
               className="px-3.5 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-mono text-slate-300 flex items-center gap-2 cursor-pointer transition-all min-h-[44px]"
               title="Refresh telemetry"
             >
-              <RefreshCw size={14} className={refreshing ? "animate-spin text-sky-400" : "text-slate-400"} />
+              <RefreshCw
+                size={14}
+                className={refreshing ? "animate-spin text-sky-400" : "text-slate-400"}
+              />
               <span className="hidden sm:inline">Refresh</span>
             </button>
 
             <Link
-              href="/admin/projects/new"
+              href="/admin/inquiries"
               className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs font-mono flex items-center gap-1.5 shadow-lg shadow-sky-500/20 transition-all min-h-[44px]"
             >
-              <Plus size={15} />
-              <span>New Project</span>
+              <Inbox size={15} />
+              <span>Triage Leads</span>
             </Link>
 
             <a
@@ -146,7 +197,7 @@ export default function AdminOverviewPage() {
           <MetricCard
             label="7-Day Visitors"
             value={isLoading ? "..." : (data?.analyticsSummary.totalVisitors ?? 0)}
-            subtext="Authentic client sessions"
+            subtext={`${data?.analyticsSummary.totalPageViews ?? 0} page views`}
             icon={BarChart3}
             accentColor="cyan"
           />
@@ -154,21 +205,21 @@ export default function AdminOverviewPage() {
             label="Inquiries"
             value={isLoading ? "..." : (data?.inquiries.length ?? 0)}
             badge={newInquiries.length > 0 ? `${newInquiries.length} NEW` : undefined}
-            subtext="High-intent proposals"
+            subtext="Inbound client pipeline"
             icon={Inbox}
             accentColor="amber"
           />
           <MetricCard
-            label="Active Projects"
-            value={isLoading ? "..." : publishedProjects.length}
-            subtext={`${draftProjects.length} drafts in progress`}
-            icon={FolderGit2}
+            label="Ask Sam KB"
+            value={isLoading ? "..." : (data?.knowledgeCount ?? 0)}
+            subtext={`Assistant: ${askSamStatus}`}
+            icon={MessageSquare}
             accentColor="purple"
           />
           <MetricCard
             label="System Health"
-            value="100%"
-            subtext="API & Storage nominal"
+            value={healthLabel}
+            subtext={`DB: ${dbStatus} · TG: ${data?.systemHealth.telegram || "Checking..."}`}
             icon={Activity}
             accentColor="emerald"
           />
@@ -192,7 +243,7 @@ export default function AdminOverviewPage() {
               </div>
               <Link
                 href="/admin/inquiries"
-                className="text-xs font-mono text-sky-400 hover:text-sky-300 flex items-center gap-1 transition-colors min-h-[44px] flex items-center"
+                className="text-xs font-mono text-sky-400 hover:text-sky-300 flex items-center gap-1 transition-colors min-h-[44px]"
               >
                 <span>View all</span>
                 <ChevronRight size={14} />
@@ -248,7 +299,7 @@ export default function AdminOverviewPage() {
                 <div className="p-8 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06]">
                   <CheckCircle2 size={24} className="text-emerald-400 mx-auto mb-2 opacity-80" />
                   <p className="text-xs font-mono text-slate-400">
-                    No inquiries yet. Form submissions will appear here instantly.
+                    No inquiries yet. Form and Telegram submissions appear here immediately.
                   </p>
                 </div>
               )}
@@ -267,59 +318,19 @@ export default function AdminOverviewPage() {
 
               <div className="grid grid-cols-1 gap-2.5">
                 <Link
-                  href="/admin/projects/new"
+                  href="/admin/inquiries"
                   className="p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-sky-500/30 transition-all flex items-center justify-between group min-h-[50px]"
                 >
                   <div className="flex items-center gap-3">
                     <div className="p-2 rounded-lg bg-sky-500/10 text-sky-400">
-                      <Plus size={16} />
+                      <Inbox size={16} />
                     </div>
                     <div>
                       <div className="text-xs font-bold font-mono text-white group-hover:text-sky-400 transition-colors">
-                        Add New Project
+                        Inquiries CRM
                       </div>
                       <div className="text-[10px] text-slate-400 font-mono">
-                        Draft or publish architecture
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronRight size={15} className="text-slate-500 group-hover:text-white transition-colors" />
-                </Link>
-
-                <Link
-                  href="/admin/profile"
-                  className="p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-purple-500/30 transition-all flex items-center justify-between group min-h-[50px]"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400">
-                      <Sparkles size={16} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold font-mono text-white group-hover:text-purple-400 transition-colors">
-                        Update Bio & Status
-                      </div>
-                      <div className="text-[10px] text-slate-400 font-mono">
-                        Headline, availability, rates
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronRight size={15} className="text-slate-500 group-hover:text-white transition-colors" />
-                </Link>
-
-                <Link
-                  href="/admin/services"
-                  className="p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-emerald-500/30 transition-all flex items-center justify-between group min-h-[50px]"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
-                      <Layers size={16} />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold font-mono text-white group-hover:text-emerald-400 transition-colors">
-                        Manage Services
-                      </div>
-                      <div className="text-[10px] text-slate-400 font-mono">
-                        Deliverables & pricing models
+                        Triage leads &amp; deal notes
                       </div>
                     </div>
                   </div>
@@ -332,14 +343,54 @@ export default function AdminOverviewPage() {
                 >
                   <div className="flex items-center gap-3">
                     <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400">
-                      <Mail size={16} />
+                      <MessageSquare size={16} />
                     </div>
                     <div>
                       <div className="text-xs font-bold font-mono text-white group-hover:text-amber-400 transition-colors">
-                        Ask Sam Knowledge
+                        Ask Sam KB
                       </div>
                       <div className="text-[10px] text-slate-400 font-mono">
-                        Train the on-site AI assistant
+                        Manage grounded Q&amp;A knowledge
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight size={15} className="text-slate-500 group-hover:text-white transition-colors" />
+                </Link>
+
+                <Link
+                  href="/admin/settings"
+                  className="p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-purple-500/30 transition-all flex items-center justify-between group min-h-[50px]"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400">
+                      <Settings size={16} />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold font-mono text-white group-hover:text-purple-400 transition-colors">
+                        Integrations &amp; Bot
+                      </div>
+                      <div className="text-[10px] text-slate-400 font-mono">
+                        Telegram, Cal.com, Resend &amp; Gemini
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronRight size={15} className="text-slate-500 group-hover:text-white transition-colors" />
+                </Link>
+
+                <Link
+                  href="/admin/system"
+                  className="p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-emerald-500/30 transition-all flex items-center justify-between group min-h-[50px]"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+                      <Activity size={16} />
+                    </div>
+                    <div>
+                      <div className="text-xs font-bold font-mono text-white group-hover:text-emerald-400 transition-colors">
+                        System Health &amp; Backup
+                      </div>
+                      <div className="text-[10px] text-slate-400 font-mono">
+                        Audit stream &amp; SHA-256 export
                       </div>
                     </div>
                   </div>
@@ -352,24 +403,31 @@ export default function AdminOverviewPage() {
             <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-3 font-mono">
               <div className="flex items-center justify-between pb-2 border-b border-white/[0.04]">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck size={14} className="text-emerald-400" />
+                  <ShieldCheck
+                    size={14}
+                    className={isHealthyOverview ? "text-emerald-400" : "text-amber-400"}
+                  />
                   <span className="text-xs font-bold text-white">System Diagnostics</span>
                 </div>
-                <span className="text-[10px] text-emerald-400">Nominal</span>
+                <StatusBadge status={isLoading ? "Checking" : dbStatus} />
               </div>
 
               <div className="space-y-2 text-[11px]">
                 <div className="flex items-center justify-between text-slate-400">
                   <span>Database Layer:</span>
-                  <span className="text-slate-200">{data?.systemHealth.database || "Healthy"}</span>
+                  <span className="text-slate-200">{dbStatus}</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-400">
-                  <span>Auth Engine:</span>
-                  <span className="text-slate-200">{data?.systemHealth.auth || "Healthy"}</span>
+                  <span>Telegram · Cal · Resend:</span>
+                  <span className="text-slate-200">
+                    {data?.systemHealth.telegram === "Configured" ? "TG" : "—"} ·{" "}
+                    {data?.systemHealth.cal === "Configured" ? "Cal" : "—"} ·{" "}
+                    {data?.systemHealth.resend === "Configured" ? "Resend" : "—"}
+                  </span>
                 </div>
                 <div className="flex items-center justify-between text-slate-400">
                   <span>Version:</span>
-                  <span className="text-sky-400">v{data?.systemHealth.version || "1.2.0"}</span>
+                  <span className="text-sky-400">v{data?.systemHealth.version || "2.0.0"}</span>
                 </div>
               </div>
             </div>

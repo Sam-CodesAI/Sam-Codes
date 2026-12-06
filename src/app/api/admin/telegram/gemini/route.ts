@@ -26,8 +26,8 @@ export async function GET(): Promise<NextResponse> {
 
     return NextResponse.json({
       configured: !!apiKey,
-      model: "gemini-3.1-flash-lite",
-      fallbackModel: "gemini-3.5-flash",
+      model: "gemini-3.1-flash-lite-preview",
+      fallbackModel: "gemini-3.5-flash-lite",
       maskedKey: apiKey ? maskApiKey(apiKey) : null,
       source,
     });
@@ -58,10 +58,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const action = body.action || "save";
 
     if (action === "test") {
-      const keyToTest = body.apiKey?.trim() || (await resolveGeminiApiKey());
-      if (!keyToTest) {
+      const rawKey = typeof body.apiKey === "string" ? body.apiKey.trim() : "";
+      const keyToTest = rawKey || (await resolveGeminiApiKey());
+      if (!keyToTest || keyToTest.length > 256) {
         return NextResponse.json(
-          { error: "No API key provided to test." },
+          { error: "Valid API key is required to test." },
           { status: 400 }
         );
       }
@@ -76,10 +77,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     }
 
     if (action === "save") {
-      const newKey = body.apiKey?.trim();
-      if (!newKey) {
+      const newKey = typeof body.apiKey === "string" ? body.apiKey.trim() : "";
+      if (!newKey || newKey.length > 256) {
         return NextResponse.json(
-          { error: "apiKey is required to save." },
+          { error: "Valid apiKey is required to save." },
           { status: 400 }
         );
       }

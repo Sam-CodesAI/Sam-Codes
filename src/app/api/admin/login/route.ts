@@ -20,31 +20,30 @@ export async function POST(req: NextRequest) {
         status: 429,
         headers: {
           "Retry-After": rateStatus.resetSeconds.toString(),
+          "Cache-Control": "no-store",
         },
       }
     );
   }
 
   try {
-    const body = await req.json();
-    const { email, password } = body;
+    const body = (await req.json()) as { email?: unknown; password?: unknown };
+    const email = typeof body.email === "string" ? body.email.trim() : "";
+    const password = typeof body.password === "string" ? body.password : "";
 
-    if (!email || !password) {
+    if (!email || !password || email.length > 254 || password.length > 512) {
       return NextResponse.json(
-        { success: false, error: "Email and password/master key are required." },
-        { status: 400 }
+        { success: false, error: "Valid email and password are required." },
+        { status: 400, headers: { "Cache-Control": "no-store" } }
       );
     }
 
-    const trimmedEmail = typeof email === "string" ? email.trim() : "";
-    const result = await authenticateAdmin(trimmedEmail, password);
+    const result = await authenticateAdmin(email, password);
 
     if (!result.success) {
-      // Record failure against IP rate limiter
-      const updatedStatus = recordFailure(rateLimitKey, 15 * 60 * 1000);
+      const updatedStatus = recordFailure(rateLimitKey, 15 * 60 * 1000, 5);
 
-      // Log security audit event
-      await logAuditAction("FAILED_LOGIN_ATTEMPT", "AUTH", trimmedEmail, trimmedEmail, {
+      await logAuditAction("FAILED_LOGIN_ATTEMPT", "AUTH", email, email, {
         ip,
         userAgent: req.headers.get("user-agent") || "unknown",
         attemptsRemaining: updatedStatus.remainingAttempts,
@@ -58,31 +57,32 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           success: false,
-          error: (result.error || "Authentication failed.") + remainingMsg,
+          error: "Invalid credentials provided." + remainingMsg,
           attemptsRemaining: updatedStatus.remainingAttempts,
         },
-        { status: 401 }
+        { status: 401, headers: { "Cache-Control": "no-store" } }
       );
     }
 
-    // Clear rate limit upon successful authentication
     clearRateLimit(rateLimitKey);
 
-    // Record successful login audit event
-    await logAuditAction("ADMIN_LOGIN_SUCCESS", "AUTH", trimmedEmail, trimmedEmail, {
+    await logAuditAction("ADMIN_LOGIN_SUCCESS", "AUTH", email, email, {
       ip,
       userAgent: req.headers.get("user-agent") || "unknown",
     });
 
-    return NextResponse.json({
-      success: true,
-      message: "Welcome to SAM CODES Command Center.",
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        message: "Welcome to SAM CODES Command Center.",
+      },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (err) {
     console.error("[Login] Internal error:", err);
     return NextResponse.json(
       { success: false, error: "Internal authentication error. Please try again." },
-      { status: 500 }
+      { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }
 }

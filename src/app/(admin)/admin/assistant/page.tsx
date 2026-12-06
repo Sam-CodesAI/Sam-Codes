@@ -20,6 +20,7 @@ export default function AdminAssistantPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
   const [itemToDelete, setItemToDelete] = useState<KnowledgeQnA | null>(null);
 
@@ -27,11 +28,14 @@ export default function AdminAssistantPage() {
     try {
       setIsLoading(true);
       const res = await fetch("/api/admin/assistant");
-      if (res.ok) {
-        const json = await res.json();
-        setKnowledge(json.knowledge || []);
-        setInitialKnowledge(json.knowledge || []);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || "Failed to load assistant knowledge", "error");
+        return;
       }
+      const json = await res.json();
+      setKnowledge(json.knowledge || []);
+      setInitialKnowledge(json.knowledge || []);
     } catch {
       showToast("Failed to load assistant knowledge", "error");
     } finally {
@@ -46,35 +50,35 @@ export default function AdminAssistantPage() {
   const isDirty =
     JSON.stringify(knowledge) !== JSON.stringify(initialKnowledge);
 
-  const handleUpdateItem = <K extends keyof KnowledgeQnA>(
-    index: number,
+  const handleUpdateItemById = <K extends keyof KnowledgeQnA>(
+    id: string,
     field: K,
     val: KnowledgeQnA[K]
   ) => {
-    setKnowledge((prev) => {
-      const updated = [...prev];
-      updated[index] = { ...updated[index], [field]: val };
-      return updated;
-    });
+    setKnowledge((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, [field]: val } : item))
+    );
   };
 
-  const handleAddKeyword = (index: number, keyword: string) => {
-    if (!keyword.trim()) return;
-    const item = knowledge[index];
-    if (!item.keywords.includes(keyword.trim().toLowerCase())) {
-      handleUpdateItem(index, "keywords", [
-        ...item.keywords,
-        keyword.trim().toLowerCase(),
-      ]);
-    }
+  const handleAddKeywordById = (id: string, keyword: string) => {
+    const clean = keyword.trim().toLowerCase();
+    if (!clean) return;
+    setKnowledge((prev) =>
+      prev.map((item) =>
+        item.id === id && !item.keywords.includes(clean)
+          ? { ...item, keywords: [...item.keywords, clean] }
+          : item
+      )
+    );
   };
 
-  const handleRemoveKeyword = (itemIndex: number, keyword: string) => {
-    const item = knowledge[itemIndex];
-    handleUpdateItem(
-      itemIndex,
-      "keywords",
-      item.keywords.filter((k) => k !== keyword)
+  const handleRemoveKeywordById = (id: string, keyword: string) => {
+    setKnowledge((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, keywords: item.keywords.filter((k) => k !== keyword) }
+          : item
+      )
     );
   };
 
@@ -83,38 +87,57 @@ export default function AdminAssistantPage() {
       id: `qna-${Date.now()}`,
       question: "New Assistant Question?",
       keywords: ["question", "custom"],
-      answer: "Accurate response grounded in Sam's genuine capabilities and services.",
+      answer: "Verified answer grounded in Samarth's real capabilities and systems.",
     };
     setKnowledge((prev) => [newItem, ...prev]);
   };
 
   const handleDeleteConfirm = async () => {
     if (!itemToDelete) return;
+    setIsDeleting(true);
     try {
-      const res = await fetch(`/api/admin/assistant?id=${itemToDelete.id}`, {
-        method: "DELETE",
-      });
-      if (res.ok) {
-        setKnowledge((prev) => prev.filter((k) => k.id !== itemToDelete.id));
-        showToast("Knowledge entry deleted", "info");
-        setItemToDelete(null);
+      const res = await fetch(
+        `/api/admin/assistant?id=${encodeURIComponent(itemToDelete.id)}`,
+        { method: "DELETE" }
+      );
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || "Failed to delete entry", "error");
+        return;
       }
+
+      const deletedId = itemToDelete.id;
+      setKnowledge((prev) => prev.filter((k) => k.id !== deletedId));
+      setInitialKnowledge((prev) => prev.filter((k) => k.id !== deletedId));
+      showToast("Knowledge entry deleted", "info");
+      setItemToDelete(null);
     } catch {
       showToast("Failed to delete entry", "error");
+    } finally {
+      setIsDeleting(false);
     }
   };
 
   const handleSave = async () => {
     setIsSaving(true);
     try {
+      const savedItems: KnowledgeQnA[] = [];
       for (const k of knowledge) {
-        await fetch("/api/admin/assistant", {
+        const res = await fetch("/api/admin/assistant", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(k),
         });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          showToast(err.error || `Failed to save "${k.question.slice(0, 32)}"`, "error");
+          return;
+        }
+        const json = await res.json();
+        savedItems.push(json.item || k);
       }
-      setInitialKnowledge(knowledge);
+      setKnowledge(savedItems);
+      setInitialKnowledge(savedItems);
       setLastSavedAt(new Date().toLocaleTimeString());
       showToast("Assistant knowledge base updated", "success");
     } catch {
@@ -144,13 +167,13 @@ export default function AdminAssistantPage() {
           <div>
             <div className="flex items-center gap-2 mb-1.5 font-mono text-xs text-sky-400 uppercase tracking-widest">
               <MessageSquare size={14} />
-              <span>Ask Sam AI Intelligence</span>
+              <span>Ask Sam &amp; Telegram Grounding</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              Knowledge Base Q&A
+              Knowledge Base Q&amp;A
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 font-mono">
-              Train the portfolio assistant with verified truth pairs. Eliminate hallucinations and fabrications.
+              Manage custom verified Q&amp;A pairs used by Ask Sam fallback retrieval and Telegram qualification.
             </p>
           </div>
 
@@ -160,7 +183,7 @@ export default function AdminAssistantPage() {
             className="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs font-mono flex items-center gap-1.5 shadow-lg shadow-sky-500/20 transition-all cursor-pointer min-h-[44px]"
           >
             <Plus size={15} />
-            <span>Add Q&A Pair</span>
+            <span>Add Q&amp;A Pair</span>
           </button>
         </div>
 
@@ -186,7 +209,7 @@ export default function AdminAssistantPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            {filteredKnowledge.map((item, idx) => (
+            {filteredKnowledge.map((item) => (
               <div
                 key={item.id}
                 className="p-5 sm:p-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-4"
@@ -200,7 +223,7 @@ export default function AdminAssistantPage() {
                       type="text"
                       value={item.question}
                       onChange={(e) =>
-                        handleUpdateItem(idx, "question", e.target.value)
+                        handleUpdateItemById(item.id, "question", e.target.value)
                       }
                       className="w-full text-sm sm:text-base font-bold text-white bg-transparent border-b border-transparent hover:border-white/[0.2] focus:border-sky-500/50 focus:outline-none font-mono py-1"
                     />
@@ -209,6 +232,7 @@ export default function AdminAssistantPage() {
                   <button
                     type="button"
                     onClick={() => setItemToDelete(item)}
+                    aria-label={`Delete ${item.question}`}
                     className="p-2 hover:bg-rose-500/10 text-slate-500 hover:text-rose-400 rounded-lg cursor-pointer"
                   >
                     <Trash2 size={15} />
@@ -223,7 +247,7 @@ export default function AdminAssistantPage() {
                     rows={3}
                     value={item.answer}
                     onChange={(e) =>
-                      handleUpdateItem(idx, "answer", e.target.value)
+                      handleUpdateItemById(item.id, "answer", e.target.value)
                     }
                     className="w-full p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs text-slate-300 font-sans"
                   />
@@ -243,7 +267,7 @@ export default function AdminAssistantPage() {
                         <span>{kw}</span>
                         <button
                           type="button"
-                          onClick={() => handleRemoveKeyword(idx, kw)}
+                          onClick={() => handleRemoveKeywordById(item.id, kw)}
                           className="hover:text-rose-400 cursor-pointer"
                         >
                           ×
@@ -257,8 +281,8 @@ export default function AdminAssistantPage() {
                       onKeyDown={(e) => {
                         if (e.key === "Enter") {
                           e.preventDefault();
-                          handleAddKeyword(
-                            idx,
+                          handleAddKeywordById(
+                            item.id,
                             (e.target as HTMLInputElement).value
                           );
                           (e.target as HTMLInputElement).value = "";
@@ -273,7 +297,6 @@ export default function AdminAssistantPage() {
           </div>
         )}
 
-        {/* Save Bar */}
         <SaveBar
           isDirty={isDirty}
           isSaving={isSaving}
@@ -284,13 +307,13 @@ export default function AdminAssistantPage() {
           publishLabel="Save Knowledge"
         />
 
-        {/* Delete Dialog */}
         <ConfirmDialog
           isOpen={!!itemToDelete}
           title="Delete Knowledge Item"
           message={`Are you sure you want to delete "${itemToDelete?.question}"?`}
           confirmLabel="Delete"
           confirmVariant="danger"
+          isLoading={isDeleting}
           onConfirm={handleDeleteConfirm}
           onCancel={() => setItemToDelete(null)}
         />

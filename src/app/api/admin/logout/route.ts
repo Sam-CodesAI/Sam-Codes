@@ -6,7 +6,7 @@ export async function POST() {
   try {
     const session = await verifyAdminSession();
     if (session.authenticated && session.user) {
-      logAuditAction("ADMIN_LOGOUT", "AUTH", session.user.email, session.user.email, {});
+      await logAuditAction("ADMIN_LOGOUT", "AUTH", session.user.email, session.user.email, {});
     }
     await terminateAdminSession();
     return NextResponse.json({ success: true });

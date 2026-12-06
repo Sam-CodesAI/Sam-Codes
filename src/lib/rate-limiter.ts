@@ -21,7 +21,7 @@ if (typeof setInterval !== "undefined") {
 }
 
 /**
- * Extract client IP address securely from standard request headers
+ * Extract client IP address from standard request headers
  */
 export function getClientIp(req: NextRequest | Request): string {
   if ("headers" in req) {
@@ -87,11 +87,57 @@ export function checkRateLimit(
 }
 
 /**
+ * Atomically check and increment request usage within a sliding window.
+ */
+export function consumeRateLimit(
+  key: string,
+  maxAttempts: number = 5,
+  windowMs: number = 15 * 60 * 1000
+): RateLimitStatus {
+  const now = Date.now();
+  let record = rateLimitStore.get(key);
+
+  if (!record || now > record.resetAt) {
+    record = {
+      attempts: 1,
+      resetAt: now + windowMs,
+    };
+    rateLimitStore.set(key, record);
+    return {
+      allowed: true,
+      remainingAttempts: Math.max(0, maxAttempts - 1),
+      resetSeconds: Math.max(1, Math.ceil(windowMs / 1000)),
+    };
+  }
+
+  const resetSeconds = Math.max(1, Math.ceil((record.resetAt - now) / 1000));
+
+  if (record.attempts >= maxAttempts) {
+    return {
+      allowed: false,
+      remainingAttempts: 0,
+      resetSeconds,
+      lockedUntil: new Date(record.resetAt),
+    };
+  }
+
+  record.attempts += 1;
+  rateLimitStore.set(key, record);
+
+  return {
+    allowed: true,
+    remainingAttempts: Math.max(0, maxAttempts - record.attempts),
+    resetSeconds,
+  };
+}
+
+/**
  * Record a failed attempt for the given key
  */
 export function recordFailure(
   key: string,
-  windowMs: number = 15 * 60 * 1000
+  windowMs: number = 15 * 60 * 1000,
+  maxAttempts: number = 5
 ): RateLimitStatus {
   const now = Date.now();
   let record = rateLimitStore.get(key);
@@ -107,7 +153,6 @@ export function recordFailure(
 
   rateLimitStore.set(key, record);
 
-  const maxAttempts = 5;
   const remaining = Math.max(0, maxAttempts - record.attempts);
   const resetSeconds = Math.max(1, Math.ceil((record.resetAt - now) / 1000));
 

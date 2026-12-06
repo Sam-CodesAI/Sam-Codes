@@ -1,6 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/auth-service";
-import { getAssistantKnowledge, saveAssistantKnowledge, deleteAssistantKnowledge, KnowledgeQnA } from "@/lib/data-service";
+import {
+  getAssistantKnowledge,
+  saveAssistantKnowledge,
+  deleteAssistantKnowledge,
+  KnowledgeQnA,
+} from "@/lib/data-service";
+
+const VALID_CATEGORIES = new Set<NonNullable<KnowledgeQnA["category"]>>([
+  "SERVICES",
+  "PRICING",
+  "TIMELINE",
+  "PAYMENT",
+  "PORTFOLIO",
+  "ABOUT",
+  "CONTACT",
+]);
 
 export async function GET() {
   const session = await verifyAdminSession();
@@ -24,16 +39,49 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = await req.json();
-    if (!body.question || !body.answer) {
-      return NextResponse.json({ error: "Question and answer are required" }, { status: 400 });
+    const body = (await req.json()) as {
+      id?: unknown;
+      question?: unknown;
+      answer?: unknown;
+      keywords?: unknown;
+      category?: unknown;
+    };
+
+    const question = typeof body.question === "string" ? body.question.trim() : "";
+    const answer = typeof body.answer === "string" ? body.answer.trim() : "";
+
+    if (!question || !answer || question.length > 500 || answer.length > 6000) {
+      return NextResponse.json(
+        { error: "Valid question (1-500 chars) and answer (1-6000 chars) are required" },
+        { status: 400 }
+      );
     }
 
+    const keywords = Array.isArray(body.keywords)
+      ? body.keywords
+          .filter((k): k is string => typeof k === "string")
+          .map((k) => k.trim().toLowerCase())
+          .filter(Boolean)
+          .slice(0, 30)
+      : [];
+
+    const id =
+      typeof body.id === "string" && body.id.trim()
+        ? body.id.trim().slice(0, 120)
+        : `qna-${Date.now()}`;
+
+    const category =
+      typeof body.category === "string" &&
+      VALID_CATEGORIES.has(body.category as NonNullable<KnowledgeQnA["category"]>)
+        ? (body.category as KnowledgeQnA["category"])
+        : undefined;
+
     const item: KnowledgeQnA = {
-      id: body.id || `qna-${Date.now()}`,
-      question: body.question.trim(),
-      keywords: Array.isArray(body.keywords) ? body.keywords : [],
-      answer: body.answer.trim(),
+      id,
+      question,
+      keywords,
+      answer,
+      ...(category ? { category } : {}),
     };
 
     const saved = await saveAssistantKnowledge(item, session.user.email);
@@ -51,7 +99,7 @@ export async function DELETE(req: NextRequest) {
   }
 
   const { searchParams } = new URL(req.url);
-  const id = searchParams.get("id");
+  const id = (searchParams.get("id") || "").trim();
   if (!id) return NextResponse.json({ error: "Item ID required" }, { status: 400 });
 
   try {

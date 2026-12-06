@@ -561,25 +561,74 @@ export async function updateInquiryStatus(
   notes?: string,
   actorEmail = "samarthknimangre@gmail.com"
 ): Promise<Inquiry | undefined> {
+  const now = new Date().toISOString();
   const store = readLocalStore();
-  const inquiry = store.inquiries.find((i) => i.id === id);
+  let inquiry = store.inquiries.find((i) => i.id === id);
+
+  const supabase = createAdminClient();
+  if (supabase) {
+    const { data: existingRow } = await supabase
+      .from("inquiries")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle();
+
+    if (existingRow) {
+      const nextNotes = notes !== undefined ? notes : existingRow.private_notes ?? undefined;
+      const { error: updateErr } = await supabase
+        .from("inquiries")
+        .update({
+          status,
+          private_notes: nextNotes,
+          updated_at: now,
+        })
+        .eq("id", id);
+
+      if (updateErr) {
+        console.error("Failed to update inquiry in Supabase:", updateErr);
+        return undefined;
+      }
+
+      inquiry = {
+        id: existingRow.id,
+        name: existingRow.name,
+        email: existingRow.email ?? undefined,
+        contactMethod: existingRow.contact_method || existingRow.channel || "Email",
+        serviceRequested: existingRow.service_requested,
+        message: existingRow.message,
+        status,
+        isImportant: Boolean(existingRow.is_important),
+        privateNotes: nextNotes,
+        createdAt: existingRow.created_at,
+        updatedAt: now,
+      };
+
+      const localIdx = store.inquiries.findIndex((i) => i.id === id);
+      if (localIdx >= 0) {
+        store.inquiries[localIdx] = inquiry;
+      } else {
+        store.inquiries.unshift(inquiry);
+      }
+      writeLocalStore(store);
+      await logAuditAction("UPDATE_INQUIRY_STATUS", "INQUIRY", id, actorEmail, {
+        status,
+        hasNotes: notes !== undefined,
+      });
+      return inquiry;
+    }
+  }
+
   if (!inquiry) return undefined;
 
   inquiry.status = status;
   if (notes !== undefined) inquiry.privateNotes = notes;
-  inquiry.updatedAt = new Date().toISOString();
+  inquiry.updatedAt = now;
 
   writeLocalStore(store);
-  logAuditAction("UPDATE_INQUIRY_STATUS", "INQUIRY", id, actorEmail, { status, hasNotes: !!notes });
-
-  const supabase = createAdminClient();
-  if (supabase) {
-    await supabase.from("inquiries").update({
-      status,
-      private_notes: inquiry.privateNotes,
-      updated_at: new Date().toISOString(),
-    }).eq("id", id);
-  }
+  await logAuditAction("UPDATE_INQUIRY_STATUS", "INQUIRY", id, actorEmail, {
+    status,
+    hasNotes: notes !== undefined,
+  });
 
   return inquiry;
 }
@@ -863,13 +912,18 @@ export async function deleteExploringTopic(name: string, actorEmail = "samarthkn
 export async function getAssistantKnowledge(): Promise<KnowledgeQnA[]> {
   const supabase = await createServerClient();
   if (supabase) {
-    const { data } = await supabase.from("assistant_knowledge").select("*").eq("status", "PUBLISHED").order("order_index", { ascending: true });
+    const { data } = await supabase
+      .from("assistant_knowledge")
+      .select("*")
+      .eq("status", "PUBLISHED")
+      .order("order_index", { ascending: true });
     if (data && data.length > 0) {
       return data.map((d) => ({
         id: d.id,
         question: d.question,
         keywords: Array.isArray(d.keywords) ? d.keywords : [],
         answer: d.answer,
+        category: typeof d.category === "string" ? (d.category as KnowledgeQnA["category"]) : undefined,
       }));
     }
   }
@@ -880,36 +934,54 @@ export async function getAssistantKnowledge(): Promise<KnowledgeQnA[]> {
 export async function saveAssistantKnowledge(item: KnowledgeQnA, actorEmail = "samarthknimangre@gmail.com"): Promise<KnowledgeQnA> {
   const store = readLocalStore();
   const idx = store.knowledge.findIndex((k) => k.id === item.id);
+  const existingCategory = idx >= 0 ? store.knowledge[idx].category : undefined;
+  const normalizedItem: KnowledgeQnA = {
+    ...item,
+    category: item.category || existingCategory,
+  };
+
   if (idx >= 0) {
-    store.knowledge[idx] = item;
+    store.knowledge[idx] = normalizedItem;
   } else {
-    store.knowledge.push(item);
+    store.knowledge.push(normalizedItem);
   }
   writeLocalStore(store);
-  logAuditAction("SAVE_KNOWLEDGE", "KNOWLEDGE", item.id, actorEmail, { question: item.question });
+  await logAuditAction("SAVE_KNOWLEDGE", "KNOWLEDGE", normalizedItem.id, actorEmail, { question: normalizedItem.question });
 
   const supabase = createAdminClient();
   if (supabase) {
+    let categoryToSave = normalizedItem.category || "FAQ";
+    if (!normalizedItem.category) {
+      const { data: existingRow } = await supabase
+        .from("assistant_knowledge")
+        .select("category")
+        .eq("id", normalizedItem.id)
+        .maybeSingle();
+      if (existingRow?.category) {
+        categoryToSave = existingRow.category;
+      }
+    }
+
     await supabase.from("assistant_knowledge").upsert({
-      id: item.id,
-      question: item.question,
-      keywords: item.keywords,
-      answer: item.answer,
-      category: "GENERAL",
+      id: normalizedItem.id,
+      question: normalizedItem.question,
+      keywords: normalizedItem.keywords,
+      answer: normalizedItem.answer,
+      category: categoryToSave,
       order_index: idx >= 0 ? idx + 1 : store.knowledge.length,
       status: "PUBLISHED",
       updated_at: new Date().toISOString(),
     });
   }
 
-  return item;
+  return normalizedItem;
 }
 
 export async function deleteAssistantKnowledge(id: string, actorEmail = "samarthknimangre@gmail.com"): Promise<void> {
   const store = readLocalStore();
   store.knowledge = store.knowledge.filter((k) => k.id !== id);
   writeLocalStore(store);
-  logAuditAction("DELETE_KNOWLEDGE", "KNOWLEDGE", id, actorEmail, {});
+  await logAuditAction("DELETE_KNOWLEDGE", "KNOWLEDGE", id, actorEmail, {});
 
   const supabase = createAdminClient();
   if (supabase) {
@@ -953,24 +1025,41 @@ export async function updateSiteSettings(settings: Partial<SiteSettings>, actorE
 // -----------------------------------------------------------------------------
 // AUDIT & SYSTEM HEALTH
 // -----------------------------------------------------------------------------
-export function logAuditAction(
+export async function logAuditAction(
   action: string,
   entityType: string,
   entityId: string,
   actorEmail: string,
   details: Record<string, unknown>
-): void {
+): Promise<void> {
+  const logEntry: AuditLog = {
+    id: `log-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+    action,
+    entityType,
+    entityId,
+    actorEmail,
+    details,
+    createdAt: new Date().toISOString(),
+  };
+
   try {
+    const supabase = createAdminClient();
+    if (supabase) {
+      const { error } = await supabase.from("audit_logs").insert({
+        id: logEntry.id,
+        action: logEntry.action,
+        entity_type: logEntry.entityType,
+        entity_id: logEntry.entityId,
+        actor_email: logEntry.actorEmail,
+        details: logEntry.details || {},
+        created_at: logEntry.createdAt,
+      });
+      if (error) {
+        console.warn("[Audit] Failed to insert audit log into Supabase:", error.message);
+      }
+    }
+
     const store = readLocalStore();
-    const logEntry: AuditLog = {
-      id: `log-${Date.now()}-${Math.random().toString(36).substring(2, 5)}`,
-      action,
-      entityType,
-      entityId,
-      actorEmail,
-      details,
-      createdAt: new Date().toISOString(),
-    };
     store.auditLogs.unshift(logEntry);
     if (store.auditLogs.length > 200) {
       store.auditLogs = store.auditLogs.slice(0, 200);
@@ -981,9 +1070,30 @@ export function logAuditAction(
   }
 }
 
-export async function getAuditLogs(): Promise<AuditLog[]> {
+export async function getAuditLogs(limit = 100): Promise<AuditLog[]> {
+  const supabase = createAdminClient();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("audit_logs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+
+    if (!error && data && data.length > 0) {
+      return data.map((row) => ({
+        id: row.id,
+        action: row.action,
+        entityType: row.entity_type,
+        entityId: row.entity_id ?? undefined,
+        actorEmail: row.actor_email,
+        details: (row.details && typeof row.details === "object" ? row.details : {}) as Record<string, unknown>,
+        createdAt: row.created_at,
+      }));
+    }
+  }
+
   const store = readLocalStore();
-  return store.auditLogs;
+  return store.auditLogs.slice(0, limit);
 }
 
 export async function getSystemHealth(): Promise<{
@@ -992,10 +1102,16 @@ export async function getSystemHealth(): Promise<{
   storage: "Healthy" | "Not configured";
   analytics: "Healthy" | "Disabled";
   askSam: "Healthy" | "Offline";
+  telegram: "Configured" | "Not configured";
+  cal: "Configured" | "Not configured";
+  resend: "Configured" | "Not configured";
   version: string;
   uptime: string;
 }> {
-  const store = readLocalStore();
+  const [settings, knowledge] = await Promise.all([
+    getSiteSettings().catch(() => readLocalStore().settings),
+    getAssistantKnowledge().catch(() => assistantKnowledgeBase),
+  ]);
   const supabase = await createServerClient();
 
   let dbStatus: "Healthy" | "Degraded" | "Not configured" = "Not configured";
@@ -1005,9 +1121,10 @@ export async function getSystemHealth(): Promise<{
     try {
       const { error } = await supabase.from("profiles").select("id").limit(1);
       dbStatus = error ? "Degraded" : "Healthy";
-      authStatus = "Healthy";
+      authStatus = error ? "Degraded" : "Healthy";
     } catch {
       dbStatus = "Degraded";
+      authStatus = "Degraded";
     }
   }
 
@@ -1015,9 +1132,12 @@ export async function getSystemHealth(): Promise<{
     database: dbStatus,
     auth: authStatus,
     storage: process.env.NEXT_PUBLIC_SUPABASE_URL ? "Healthy" : "Not configured",
-    analytics: store.settings.analyticsEnabled ? "Healthy" : "Disabled",
-    askSam: store.knowledge.length > 0 ? "Healthy" : "Offline",
-    version: "1.2.0-cmd",
+    analytics: settings.analyticsEnabled ? "Healthy" : "Disabled",
+    askSam: knowledge.length > 0 || assistantKnowledgeBase.length > 0 ? "Healthy" : "Offline",
+    telegram: process.env.TELEGRAM_BOT_TOKEN ? "Configured" : "Not configured",
+    cal: process.env.CAL_API_KEY ? "Configured" : "Not configured",
+    resend: process.env.RESEND_API_KEY ? "Configured" : "Not configured",
+    version: "2.0.0",
     uptime: process.env.NODE_ENV === "production" ? "Live" : "Development",
   };
 }

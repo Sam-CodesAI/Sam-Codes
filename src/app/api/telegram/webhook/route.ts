@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
+import { consumeRateLimit, getClientIp } from "@/lib/rate-limiter";
 import {
   TelegramUpdate,
   sendTelegramMessage,
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
     // 2. Sliding window rate limit per client IP (max 40 requests/minute)
     const ip = getClientIp(req);
-    const rateCheck = checkRateLimit(`tg-webhook:${ip}`, 40, 60 * 1000);
+    const rateCheck = consumeRateLimit(`tg-webhook:${ip}`, 40, 60 * 1000);
     if (!rateCheck.allowed) {
       return NextResponse.json(
         { error: "Rate limit exceeded. Try again in a minute." },
@@ -62,8 +62,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ ok: true, skipped: "Empty text" });
     }
 
-    // 4. Send typing indicator asynchronously
-    void sendTelegramChatAction(chatId, "typing");
+    // 4. Send typing indicator cleanly before agent processing
+    await sendTelegramChatAction(chatId, "typing").catch(() => false);
 
     // 5. Execute Agent Turn
     const result = await executeAgentTurn(chatId, text, {

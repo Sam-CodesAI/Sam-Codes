@@ -10,7 +10,10 @@ import {
   RefreshCw,
   Download,
   Terminal,
-  Clock,
+  MessageSquare,
+  Bot,
+  Calendar,
+  Mail,
 } from "lucide-react";
 import AdminShell from "@/components/admin/AdminShell";
 import StatusBadge from "@/components/admin/StatusBadge";
@@ -23,6 +26,9 @@ interface SystemHealth {
   storage: string;
   analytics: string;
   askSam: string;
+  telegram: string;
+  cal: string;
+  resend: string;
   version: string;
   uptime: string;
 }
@@ -34,23 +40,27 @@ export default function AdminSystemPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isPinging, setIsPinging] = useState(false);
   const [searchLog, setSearchLog] = useState("");
+  const [secrets, setSecrets] = useState<Record<string, { configured: boolean }>>({});
 
-  const [secrets, setSecrets] = useState<Record<string, { configured: boolean; preview: string }>>({});
-
-  const fetchSystemData = async () => {
+  const fetchSystemData = async (): Promise<SystemHealth | null> => {
     try {
       setIsLoading(true);
       const res = await fetch("/api/admin/system");
-      if (res.ok) {
-        const json = await res.json();
-        setHealth(json.health);
-        setAuditLogs(json.auditLogs || []);
-        if (json.secrets) {
-          setSecrets(json.secrets);
-        }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        showToast(err.error || "Failed to fetch system diagnostics", "error");
+        return null;
       }
+      const json = await res.json();
+      setHealth(json.health);
+      setAuditLogs(json.auditLogs || []);
+      if (json.secrets) {
+        setSecrets(json.secrets);
+      }
+      return json.health as SystemHealth;
     } catch {
       showToast("Failed to fetch system metrics", "error");
+      return null;
     } finally {
       setIsLoading(false);
     }
@@ -62,14 +72,22 @@ export default function AdminSystemPage() {
 
   const handlePing = async () => {
     setIsPinging(true);
-    await fetchSystemData();
+    const nextHealth = await fetchSystemData();
     setIsPinging(false);
-    showToast("Diagnostics ping complete: All services online", "success");
+    if (!nextHealth) return;
+    if (nextHealth.database === "Healthy" && nextHealth.askSam === "Healthy") {
+      showToast("Diagnostics ping complete: Core services online", "success");
+    } else {
+      showToast(
+        `Diagnostics ping warning: Database=${nextHealth.database}, AskSam=${nextHealth.askSam}`,
+        "error"
+      );
+    }
   };
 
   const handleExportBackup = async () => {
     try {
-      showToast("Preparing authenticated database snapshot...", "info");
+      showToast("Preparing redacted database snapshot...", "info");
       const res = await fetch("/api/admin/system/backup");
 
       if (!res.ok) {
@@ -86,7 +104,9 @@ export default function AdminSystemPage() {
       a.click();
       URL.revokeObjectURL(url);
 
-      const checksumPreview = checksum ? `${checksum.substring(0, 8)}...${checksum.substring(checksum.length - 6)}` : "Verified";
+      const checksumPreview = checksum
+        ? `${checksum.substring(0, 8)}...${checksum.substring(checksum.length - 6)}`
+        : "Verified";
       showToast(`Snapshot downloaded! Checksum: ${checksumPreview}`, "success");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to export backup";
@@ -112,10 +132,10 @@ export default function AdminSystemPage() {
               <span>Diagnostic Control Plane</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              System Health & Audit
+              System Health &amp; Audit
             </h1>
             <p className="text-xs sm:text-sm text-slate-400 mt-1 font-mono">
-              Live server diagnostics, database connection integrity, and immutable administrative audit logs.
+              Live database diagnostics, integration readiness, Supabase audit trail, and redacted SHA-256 backups.
             </p>
           </div>
 
@@ -145,11 +165,11 @@ export default function AdminSystemPage() {
         </div>
 
         {/* Health Status Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
           <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
             <div className="flex items-center justify-between text-slate-400">
               <Database size={15} className="text-sky-400" />
-              <StatusBadge status={health?.database || "HEALTHY"} />
+              <StatusBadge status={health?.database || "Checking..."} />
             </div>
             <div>
               <div className="text-[10px] font-mono uppercase text-slate-400">Database</div>
@@ -162,7 +182,7 @@ export default function AdminSystemPage() {
           <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
             <div className="flex items-center justify-between text-slate-400">
               <Lock size={15} className="text-purple-400" />
-              <StatusBadge status={health?.auth || "HEALTHY"} />
+              <StatusBadge status={health?.auth || "Checking..."} />
             </div>
             <div>
               <div className="text-[10px] font-mono uppercase text-slate-400">Auth Session</div>
@@ -174,21 +194,21 @@ export default function AdminSystemPage() {
 
           <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
             <div className="flex items-center justify-between text-slate-400">
-              <HardDrive size={15} className="text-emerald-400" />
-              <StatusBadge status={health?.storage || "HEALTHY"} />
+              <MessageSquare size={15} className="text-emerald-400" />
+              <StatusBadge status={health?.askSam || "Checking..."} />
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-400">Storage Layer</div>
+              <div className="text-[10px] font-mono uppercase text-slate-400">Ask Sam KB</div>
               <div className="text-xs font-mono text-white font-bold">
-                {health?.storage || "Checking..."}
+                {health?.askSam || "Checking..."}
               </div>
             </div>
           </div>
 
           <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
             <div className="flex items-center justify-between text-slate-400">
-              <Activity size={15} className="text-amber-400" />
-              <StatusBadge status={health?.analytics || "HEALTHY"} />
+              <HardDrive size={15} className="text-amber-400" />
+              <StatusBadge status={health?.analytics || "Checking..."} />
             </div>
             <div>
               <div className="text-[10px] font-mono uppercase text-slate-400">Telemetry</div>
@@ -200,49 +220,75 @@ export default function AdminSystemPage() {
 
           <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
             <div className="flex items-center justify-between text-slate-400">
-              <Terminal size={15} className="text-cyan-400" />
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                v{health?.version || "1.2.0"}
-              </span>
+              <Bot size={15} className="text-sky-400" />
+              <StatusBadge status={health?.telegram || "Checking..."} />
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-400">OS Version</div>
-              <div className="text-xs font-mono text-white font-bold">Production</div>
+              <div className="text-[10px] font-mono uppercase text-slate-400">Telegram Bot</div>
+              <div className="text-xs font-mono text-white font-bold">
+                {health?.telegram || "Checking..."}
+              </div>
             </div>
           </div>
 
           <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
             <div className="flex items-center justify-between text-slate-400">
-              <Clock size={15} className="text-teal-400" />
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-500/10 text-teal-400 border border-teal-500/20">
-                Nominal
+              <Calendar size={15} className="text-purple-400" />
+              <StatusBadge status={health?.cal || "Checking..."} />
+            </div>
+            <div>
+              <div className="text-[10px] font-mono uppercase text-slate-400">Cal.com v2</div>
+              <div className="text-xs font-mono text-white font-bold">
+                {health?.cal || "Checking..."}
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
+            <div className="flex items-center justify-between text-slate-400">
+              <Mail size={15} className="text-emerald-400" />
+              <StatusBadge status={health?.resend || "Checking..."} />
+            </div>
+            <div>
+              <div className="text-[10px] font-mono uppercase text-slate-400">Resend Email</div>
+              <div className="text-xs font-mono text-white font-bold">
+                {health?.resend || "Checking..."}
+              </div>
+            </div>
+          </div>
+
+          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
+            <div className="flex items-center justify-between text-slate-400">
+              <Terminal size={15} className="text-cyan-400" />
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                v{health?.version || "2.0.0"}
               </span>
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-400">Uptime</div>
+              <div className="text-[10px] font-mono uppercase text-slate-400">Console Runtime</div>
               <div className="text-xs font-mono text-white font-bold">
-                {health?.uptime || "99.9%"}
+                {health?.uptime || "Checking..."}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Secrets & Security Guard */}
+        {/* Environment Integrity Matrix (Boolean Only - Zero Key Previews) */}
         <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 font-mono">
               <ShieldCheck size={16} className="text-emerald-400" />
               <h2 className="text-sm font-bold text-white uppercase tracking-wider">
-                Secrets & Security Integrity
+                Environment Key Integrity
               </h2>
             </div>
             <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
-              AES / HMAC-SHA256 Guard Active
+              Boolean Only · Zero Plaintext Leak
             </span>
           </div>
 
           <p className="text-xs text-slate-400 font-mono">
-            Zero-leakage secret sanitization: keys are cryptographically masked and never exposed to the client bundle.
+            Server environment presence verified cleanly. Key prefixes and plaintext tokens are never returned in API responses or database backups.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-xs">
@@ -251,14 +297,9 @@ export default function AdminSystemPage() {
                 key={key}
                 className="p-3.5 rounded-xl bg-black/40 border border-white/[0.04] flex flex-col justify-between gap-2"
               >
-                <div>
-                  <span className="text-[10px] text-slate-400 block truncate" title={key}>
-                    {key}
-                  </span>
-                  <span className="text-slate-200 font-semibold tracking-wider text-[11px] block mt-1">
-                    {sec.preview}
-                  </span>
-                </div>
+                <span className="text-[10px] text-slate-300 block truncate" title={key}>
+                  {key}
+                </span>
                 <div className="flex items-center gap-1.5 pt-2 border-t border-white/[0.04]">
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
@@ -283,10 +324,10 @@ export default function AdminSystemPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-bold text-white font-mono uppercase tracking-wider">
-                Immutable Audit Logs ({filteredLogs.length})
+                Supabase Audit Logs ({filteredLogs.length})
               </h2>
               <p className="text-[11px] font-mono text-slate-400">
-                Every administrative mutation, publish event, and status transition is recorded
+                Every authentication, backup, lead update, and knowledge mutation persisted to `audit_logs`
               </p>
             </div>
 

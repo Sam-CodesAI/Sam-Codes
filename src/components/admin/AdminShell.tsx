@@ -1,14 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
-  FolderGit2,
   Inbox,
-  FileText,
   BarChart3,
+  MessageSquare,
   Settings,
   Activity,
   ExternalLink,
@@ -21,23 +20,24 @@ import CommandPalette from "@/components/admin/CommandPalette";
 
 interface NavItem {
   name: string;
+  shortName: string;
   href: string;
   icon: React.ComponentType<{ size: number; className?: string }>;
-  badge?: number;
 }
 
 const PRIMARY_NAV: NavItem[] = [
-  { name: "Overview", href: "/admin", icon: LayoutDashboard },
-  { name: "Content", href: "/admin/content", icon: FileText },
-  { name: "Projects", href: "/admin/projects", icon: FolderGit2 },
-  { name: "Inquiries", href: "/admin/inquiries", icon: Inbox },
-  { name: "Analytics", href: "/admin/analytics", icon: BarChart3 },
+  { name: "Overview", shortName: "Overview", href: "/admin", icon: LayoutDashboard },
+  { name: "Inquiries", shortName: "Inquiries", href: "/admin/inquiries", icon: Inbox },
+  { name: "Analytics", shortName: "Analytics", href: "/admin/analytics", icon: BarChart3 },
+  { name: "Ask Sam KB", shortName: "Ask Sam", href: "/admin/assistant", icon: MessageSquare },
 ];
 
 const SECONDARY_NAV: NavItem[] = [
-  { name: "Settings", href: "/admin/settings", icon: Settings },
-  { name: "System Health", href: "/admin/system", icon: Activity },
+  { name: "Integrations", shortName: "Integrations", href: "/admin/settings", icon: Settings },
+  { name: "System", shortName: "System", href: "/admin/system", icon: Activity },
 ];
+
+const MOBILE_NAV: NavItem[] = [...PRIMARY_NAV, SECONDARY_NAV[0]];
 
 function ShellInner({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -46,10 +46,25 @@ function ShellInner({ children }: { children: React.ReactNode }) {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener("keydown", handleGlobalKeyDown);
+    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+  }, []);
+
   const handleLogout = async () => {
     setIsLoggingOut(true);
     try {
-      await fetch("/api/admin/logout", { method: "POST" });
+      const res = await fetch("/api/admin/logout", { method: "POST" });
+      if (!res.ok) {
+        showToast("Failed to sign out", "error");
+        return;
+      }
       showToast("Signed out successfully", "info");
       router.push("/admin/login");
       router.refresh();
@@ -62,12 +77,9 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[#06080f] text-slate-100 flex flex-col sm:flex-row antialiased">
-      {/* ---------------------------------------------------------------------- */}
-      {/* DESKTOP SIDEBAR (Visible on sm and up)                                 */}
-      {/* ---------------------------------------------------------------------- */}
+      {/* DESKTOP SIDEBAR */}
       <aside className="hidden sm:flex flex-col w-64 border-r border-white/[0.08] bg-[#080c16]/80 backdrop-blur-xl shrink-0 sticky top-0 h-screen z-30 justify-between p-4">
         <div>
-          {/* Brand Header */}
           <div className="flex items-center justify-between pb-5 mb-5 border-b border-white/[0.06]">
             <Link href="/admin" className="flex items-center gap-2.5 group">
               <div className="w-8 h-8 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-400 flex items-center justify-center group-hover:scale-105 transition-transform">
@@ -78,12 +90,12 @@ function ShellInner({ children }: { children: React.ReactNode }) {
                   SAM CODES
                 </span>
                 <span className="font-mono text-[10px] text-sky-400 block tracking-widest uppercase">
-                  CMD_CENTER v1.2
+                  CMD_CENTER v2.0.0
                 </span>
               </div>
             </Link>
 
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="System Live" />
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Ops Console Online" />
           </div>
 
           {/* Quick Search Shortcut */}
@@ -104,7 +116,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           {/* Primary Navigation Links */}
           <div className="space-y-1 mb-6">
             <div className="text-[10px] font-mono text-slate-400 uppercase tracking-widest px-3 mb-2">
-              Control Plane
+              Ops &amp; CRM
             </div>
             {PRIMARY_NAV.map((item) => {
               const Icon = item.icon;
@@ -138,7 +150,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           {/* Secondary Navigation Links */}
           <div className="space-y-1">
             <div className="text-[10px] font-mono text-slate-400 uppercase tracking-widest px-3 mb-2">
-              System
+              Infrastructure
             </div>
             {SECONDARY_NAV.map((item) => {
               const Icon = item.icon;
@@ -191,7 +203,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
               type="button"
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-400 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-400 transition-colors cursor-pointer disabled:opacity-50"
               title="Sign Out"
             >
               <LogOut size={14} />
@@ -200,9 +212,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* ---------------------------------------------------------------------- */}
-      {/* MOBILE TOP HEADER (Visible on small screens)                           */}
-      {/* ---------------------------------------------------------------------- */}
+      {/* MOBILE TOP HEADER */}
       <header className="sm:hidden sticky top-0 z-30 px-4 py-3 bg-[#080c16]/90 border-b border-white/[0.08] backdrop-blur-xl flex items-center justify-between">
         <Link href="/admin" className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-400 flex items-center justify-center">
@@ -211,8 +221,8 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           <span className="font-mono text-xs font-bold text-white tracking-wider">
             SAM CODES
           </span>
-          <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
-            CMD
+          <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20">
+            v2.0
           </span>
         </Link>
 
@@ -221,7 +231,7 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={() => setCommandPaletteOpen(true)}
             className="p-2 rounded-full bg-white/[0.04] text-slate-300 hover:text-white cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
-            title="Search"
+            title="Search commands"
           >
             <Search size={16} />
           </button>
@@ -239,7 +249,8 @@ function ShellInner({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={handleLogout}
-            className="p-2 rounded-full bg-white/[0.04] text-slate-400 hover:text-rose-400 cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+            disabled={isLoggingOut}
+            className="p-2 rounded-full bg-white/[0.04] text-slate-400 hover:text-rose-400 cursor-pointer disabled:opacity-50 min-h-[44px] min-w-[44px] flex items-center justify-center"
             title="Sign Out"
           >
             <LogOut size={16} />
@@ -247,18 +258,14 @@ function ShellInner({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* ---------------------------------------------------------------------- */}
-      {/* MAIN ADMIN CONTENT AREA                                                */}
-      {/* ---------------------------------------------------------------------- */}
+      {/* MAIN ADMIN CONTENT AREA */}
       <main className="flex-1 flex flex-col min-w-0 pb-24 sm:pb-8 p-4 sm:p-8 max-w-6xl mx-auto w-full">
         {children}
       </main>
 
-      {/* ---------------------------------------------------------------------- */}
-      {/* MOBILE BOTTOM NAVIGATION BAR (Visible on small screens)                */}
-      {/* ---------------------------------------------------------------------- */}
-      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#080c16]/95 border-t border-white/[0.08] backdrop-blur-xl px-2 py-1 flex items-center justify-around safe-area-bottom">
-        {PRIMARY_NAV.map((item) => {
+      {/* MOBILE BOTTOM NAVIGATION BAR */}
+      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-[#080c16]/95 border-t border-white/[0.08] backdrop-blur-xl px-1.5 py-1 flex items-center justify-around safe-area-bottom">
+        {MOBILE_NAV.map((item) => {
           const Icon = item.icon;
           const isActive =
             item.href === "/admin"
@@ -269,20 +276,19 @@ function ShellInner({ children }: { children: React.ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center py-2 px-3 rounded-xl min-h-[48px] min-w-[56px] transition-all cursor-pointer ${
+              className={`flex flex-col items-center justify-center py-2 px-2 rounded-xl min-h-[48px] min-w-[56px] transition-all cursor-pointer ${
                 isActive
                   ? "text-sky-400 font-bold"
                   : "text-slate-400 hover:text-slate-200"
               }`}
             >
               <Icon size={18} className={isActive ? "text-sky-400" : "text-slate-500"} />
-              <span className="text-[10px] font-mono mt-1 tracking-tight">{item.name}</span>
+              <span className="text-[10px] font-mono mt-1 tracking-tight">{item.shortName}</span>
             </Link>
           );
         })}
       </nav>
 
-      {/* Global Command Palette */}
       <CommandPalette
         isOpen={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}

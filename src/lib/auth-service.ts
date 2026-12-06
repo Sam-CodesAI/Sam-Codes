@@ -1,7 +1,14 @@
+import { createHash, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
 import { createClient as createServerSupabase } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { signSessionToken, verifySessionToken } from "@/lib/auth-token";
+import {
+  ADMIN_SESSION_COOKIE,
+  signSessionToken,
+  verifySessionToken,
+} from "@/lib/auth-token";
+
+export { ADMIN_SESSION_COOKIE };
 
 export interface AdminUser {
   id: string;
@@ -11,7 +18,15 @@ export interface AdminUser {
 }
 
 export const DEFAULT_ADMIN_EMAIL = "samarthknimangre@gmail.com";
-export const ADMIN_SESSION_COOKIE = "sam_codes_cmd_session";
+
+/**
+ * Constant-time string comparison using SHA-256 digests so secret length and bytes cannot leak via timing.
+ */
+function verifySecretConstantTime(candidate: string, expected: string): boolean {
+  const candidateHash = createHash("sha256").update(candidate, "utf8").digest();
+  const expectedHash = createHash("sha256").update(expected, "utf8").digest();
+  return timingSafeEqual(candidateHash, expectedHash);
+}
 
 /**
  * Returns list of authorized admin emails from configuration
@@ -135,10 +150,10 @@ export async function authenticateAdmin(
   const cookieStore = await cookies();
   const normalizedEmail = email.toLowerCase().trim();
 
-  // Strict email authorization check
+  // Strict email authorization check (return uniform message to prevent directory enumeration)
   const isAuthorized = await isAuthorizedAdminEmail(normalizedEmail);
   if (!isAuthorized) {
-    return { success: false, error: "Access denied. Email is not in the authorized administrative directory." };
+    return { success: false, error: "Invalid credentials provided." };
   }
 
   // 1. Try Supabase Auth password first
@@ -150,7 +165,6 @@ export async function authenticateAdmin(
     });
 
     if (!error && data.user) {
-      // Also issue session cookie for unified API access
       const token = await signSessionToken(normalizedEmail, "super_admin");
       cookieStore.set(ADMIN_SESSION_COOKIE, token, {
         httpOnly: true,
@@ -164,14 +178,14 @@ export async function authenticateAdmin(
     }
   }
 
-  // 2. Check Master Secret Key
+  // 2. Check Master Secret Key using constant-time comparison
   const masterSecret = process.env.ADMIN_SECRET_KEY;
-  if (!masterSecret) {
-    return { success: false, error: "Server misconfiguration: ADMIN_SECRET_KEY not set" };
+  if (!masterSecret || !masterSecret.trim()) {
+    console.error("[Auth] ADMIN_SECRET_KEY is not configured.");
+    return { success: false, error: "Invalid credentials provided." };
   }
-  const isValidMasterSecret = secretOrPassword === masterSecret;
 
-  if (isValidMasterSecret) {
+  if (verifySecretConstantTime(secretOrPassword, masterSecret)) {
     const token = await signSessionToken(normalizedEmail, "super_admin");
     cookieStore.set(ADMIN_SESSION_COOKIE, token, {
       httpOnly: true,
