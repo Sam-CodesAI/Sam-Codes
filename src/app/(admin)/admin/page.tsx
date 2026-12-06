@@ -122,37 +122,36 @@ export default function AdminOverviewPage() {
   const newInquiries = data?.inquiries.filter((i) => i.status === "NEW") || [];
   const dbStatus = data?.systemHealth.database || "Checking...";
   const askSamStatus = data?.systemHealth.askSam || "Checking...";
-  const healthLabel =
-    isLoading
-      ? "..."
-      : dbStatus === "Healthy" && askSamStatus === "Healthy"
-      ? "Healthy"
-      : dbStatus === "Degraded"
-      ? "Degraded"
-      : dbStatus;
   const isHealthyOverview = dbStatus === "Healthy" && askSamStatus === "Healthy";
+  const healthLabel = isLoading
+    ? "..."
+    : isHealthyOverview
+    ? "Healthy"
+    : dbStatus === "Degraded"
+    ? "Degraded"
+    : dbStatus;
 
   return (
     <AdminShell>
-      <div className="space-y-8 animate-in fade-in duration-300">
-        {/* Top Header Banner */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
+      <div className="space-y-8">
+        {/* Top Header */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-400/[0.14]">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
               <span
                 className={`w-2 h-2 rounded-full ${
-                  isHealthyOverview ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
+                  isHealthyOverview ? "bg-[#6EE7B7]" : "bg-[#F59E0B]"
                 }`}
               />
-              <span className="font-mono text-xs text-sky-400 tracking-widest uppercase">
-                Operating System // v{data?.systemHealth.version || "2.0.0"}
+              <span className="font-mono text-xs text-[#6EE7B7] tracking-wider uppercase tabular-nums">
+                Ops Console · v{data?.systemHealth.version || "2.0.0"}
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F8FAFC] tracking-tight">
               Ops &amp; CRM Console
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1 font-mono">
-              Inquiries pipeline, analytics, Ask Sam KB, and Telegram / Cal.com / Resend operations.
+            <p className="text-xs sm:text-sm text-[#94A3B8] mt-1 font-mono">
+              Inquiries pipeline, traffic telemetry, Ask Sam KB, and Telegram · Cal.com · Resend ops.
             </p>
           </div>
 
@@ -161,19 +160,18 @@ export default function AdminOverviewPage() {
               type="button"
               onClick={fetchDashboardData}
               disabled={refreshing}
-              className="px-3.5 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-mono text-slate-300 flex items-center gap-2 cursor-pointer transition-all min-h-[44px]"
-              title="Refresh telemetry"
+              className="px-3.5 py-2 rounded-xl bg-[#0E1320] hover:bg-white/[0.06] border border-slate-400/[0.14] text-xs font-mono text-[#F8FAFC] flex items-center gap-2 cursor-pointer transition-all min-h-[42px]"
             >
               <RefreshCw
                 size={14}
-                className={refreshing ? "animate-spin text-sky-400" : "text-slate-400"}
+                className={refreshing ? "animate-spin text-[#6EE7B7]" : "text-[#94A3B8]"}
               />
-              <span className="hidden sm:inline">Refresh</span>
+              <span>Refresh</span>
             </button>
 
             <Link
               href="/admin/inquiries"
-              className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs font-mono flex items-center gap-1.5 shadow-lg shadow-sky-500/20 transition-all min-h-[44px]"
+              className="px-4 py-2 rounded-xl bg-[#6EE7B7] hover:bg-[#34D399] text-[#07090F] font-semibold text-xs font-mono flex items-center gap-1.5 transition-all min-h-[42px]"
             >
               <Inbox size={15} />
               <span>Triage Leads</span>
@@ -183,17 +181,17 @@ export default function AdminOverviewPage() {
               href="/"
               target="_blank"
               rel="noreferrer"
-              className="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-mono text-white flex items-center gap-1.5 transition-all min-h-[44px]"
+              className="px-3.5 py-2 rounded-xl bg-[#0E1320] hover:bg-white/[0.06] border border-slate-400/[0.14] text-xs font-mono text-[#F8FAFC] flex items-center gap-1.5 transition-all min-h-[42px]"
             >
-              <Eye size={14} className="text-sky-400" />
-              <span className="hidden sm:inline">View Site</span>
-              <ArrowUpRight size={13} className="text-slate-400" />
+              <Eye size={14} className="text-[#38BDF8]" />
+              <span>View Site</span>
+              <ArrowUpRight size={13} className="text-[#94A3B8]" />
             </a>
           </div>
         </div>
 
-        {/* Core Metric Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+        {/* 4-Column KPI Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <MetricCard
             label="7-Day Visitors"
             value={isLoading ? "..." : (data?.analyticsSummary.totalVisitors ?? 0)}
@@ -207,43 +205,43 @@ export default function AdminOverviewPage() {
             badge={newInquiries.length > 0 ? `${newInquiries.length} NEW` : undefined}
             subtext="Inbound client pipeline"
             icon={Inbox}
-            accentColor="amber"
+            accentColor="gold"
           />
           <MetricCard
             label="Ask Sam KB"
             value={isLoading ? "..." : (data?.knowledgeCount ?? 0)}
             subtext={`Assistant: ${askSamStatus}`}
             icon={MessageSquare}
-            accentColor="purple"
+            accentColor="cyan"
           />
           <MetricCard
             label="System Health"
             value={healthLabel}
-            subtext={`DB: ${dbStatus} · TG: ${data?.systemHealth.telegram || "Checking..."}`}
+            subtext={`DB: ${dbStatus} · TG: ${data?.systemHealth.telegram || "..."}`}
             icon={Activity}
-            accentColor="emerald"
+            accentColor={isHealthyOverview ? "mint" : "gold"}
           />
         </div>
 
-        {/* Main Grid: Urgent Inquiries & Quick Jump */}
+        {/* Main Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Urgent Inquiries Section (2 Columns on large) */}
+          {/* Urgent Inquiries */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Inbox size={16} className="text-amber-400" />
-                <h2 className="text-sm sm:text-base font-bold text-white font-mono uppercase tracking-wider">
+                <Inbox size={16} className="text-[#F59E0B]" />
+                <h2 className="text-sm font-bold text-[#F8FAFC] font-mono uppercase tracking-wider">
                   Client Inquiries
                 </h2>
                 {newInquiries.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-amber-500/10 text-amber-400 border border-amber-500/30 font-semibold">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#F59E0B]/10 text-[#F59E0B] border border-[#F59E0B]/30 font-semibold tabular-nums">
                     {newInquiries.length} Action Required
                   </span>
                 )}
               </div>
               <Link
                 href="/admin/inquiries"
-                className="text-xs font-mono text-sky-400 hover:text-sky-300 flex items-center gap-1 transition-colors min-h-[44px]"
+                className="text-xs font-mono text-[#6EE7B7] hover:underline flex items-center gap-1 min-h-[40px]"
               >
                 <span>View all</span>
                 <ChevronRight size={14} />
@@ -252,7 +250,7 @@ export default function AdminOverviewPage() {
 
             <div className="space-y-3">
               {isLoading ? (
-                <div className="p-8 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06] text-xs font-mono text-slate-500">
+                <div className="p-8 text-center rounded-xl bg-[#0E1320] border border-slate-400/[0.14] text-xs font-mono text-[#94A3B8]">
                   Loading inquiries...
                 </div>
               ) : data && data.inquiries.length > 0 ? (
@@ -260,58 +258,58 @@ export default function AdminOverviewPage() {
                   <Link
                     key={inq.id}
                     href={`/admin/inquiries?id=${inq.id}`}
-                    className="p-4 rounded-2xl bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.06] hover:border-white/[0.12] transition-all block group"
+                    className="p-4 rounded-xl bg-[#0E1320] hover:bg-[#131A2B] border border-slate-400/[0.14] hover:border-[#6EE7B7]/35 transition-all block group"
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2.5 flex-wrap">
                         <StatusBadge status={inq.status} />
-                        <span className="font-bold text-sm text-white group-hover:text-sky-400 transition-colors">
+                        <span className="font-semibold text-sm text-[#F8FAFC] group-hover:text-[#6EE7B7] transition-colors">
                           {inq.name}
                         </span>
                         {inq.email && (
-                          <span className="text-xs text-slate-400 font-mono hidden sm:inline">
+                          <span className="text-xs text-[#94A3B8] font-mono hidden sm:inline">
                             ({inq.email})
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] font-mono text-slate-400 flex items-center gap-1">
+                      <div className="text-[11px] font-mono text-[#94A3B8] flex items-center gap-1 tabular-nums">
                         <Clock size={12} />
                         <span>{new Date(inq.createdAt).toLocaleDateString()}</span>
                       </div>
                     </div>
 
-                    <div className="text-xs font-mono text-sky-400/90 mb-1">
+                    <div className="text-xs font-mono text-[#38BDF8] mb-1">
                       {inq.serviceRequested}
                     </div>
 
-                    <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#94A3B8] line-clamp-2 leading-relaxed">
                       {inq.message}
                     </p>
 
                     {inq.privateNotes && (
-                      <div className="mt-2.5 pt-2.5 border-t border-white/[0.04] text-[11px] font-mono text-slate-400">
-                        <span className="text-amber-400 font-medium">Note:</span> {inq.privateNotes}
+                      <div className="mt-2.5 pt-2.5 border-t border-slate-400/[0.14] text-[11px] font-mono text-[#94A3B8]">
+                        <span className="text-[#F59E0B] font-medium">Note:</span> {inq.privateNotes}
                       </div>
                     )}
                   </Link>
                 ))
               ) : (
-                <div className="p-8 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06]">
-                  <CheckCircle2 size={24} className="text-emerald-400 mx-auto mb-2 opacity-80" />
-                  <p className="text-xs font-mono text-slate-400">
-                    No inquiries yet. Form and Telegram submissions appear here immediately.
+                <div className="p-8 text-center rounded-xl bg-[#0E1320] border border-slate-400/[0.14]">
+                  <CheckCircle2 size={24} className="text-[#6EE7B7] mx-auto mb-2" />
+                  <p className="text-xs font-mono text-[#94A3B8]">
+                    No inquiries yet. Contact form and Telegram leads appear here automatically.
                   </p>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Quick Actions & Control Hub (1 Column on large) */}
+          {/* Quick Actions & System Diagnostics */}
           <div className="space-y-6">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Layers size={16} className="text-sky-400" />
-                <h2 className="text-sm sm:text-base font-bold text-white font-mono uppercase tracking-wider">
+                <Layers size={16} className="text-[#6EE7B7]" />
+                <h2 className="text-sm font-bold text-[#F8FAFC] font-mono uppercase tracking-wider">
                   Quick Actions
                 </h2>
               </div>
@@ -319,169 +317,170 @@ export default function AdminOverviewPage() {
               <div className="grid grid-cols-1 gap-2.5">
                 <Link
                   href="/admin/inquiries"
-                  className="p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-sky-500/30 transition-all flex items-center justify-between group min-h-[50px]"
+                  className="p-3.5 rounded-xl bg-[#0E1320] hover:bg-[#131A2B] border border-slate-400/[0.14] hover:border-[#6EE7B7]/35 transition-all flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-sky-500/10 text-sky-400">
+                    <div className="p-2 rounded-lg bg-[#6EE7B7]/10 text-[#6EE7B7]">
                       <Inbox size={16} />
                     </div>
                     <div>
-                      <div className="text-xs font-bold font-mono text-white group-hover:text-sky-400 transition-colors">
+                      <div className="text-xs font-bold font-mono text-[#F8FAFC] group-hover:text-[#6EE7B7] transition-colors">
                         Inquiries CRM
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono">
+                      <div className="text-[11px] text-[#94A3B8] font-mono">
                         Triage leads &amp; deal notes
                       </div>
                     </div>
                   </div>
-                  <ChevronRight size={15} className="text-slate-500 group-hover:text-white transition-colors" />
+                  <ChevronRight size={15} className="text-[#94A3B8] group-hover:text-[#6EE7B7]" />
                 </Link>
 
                 <Link
                   href="/admin/assistant"
-                  className="p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-amber-500/30 transition-all flex items-center justify-between group min-h-[50px]"
+                  className="p-3.5 rounded-xl bg-[#0E1320] hover:bg-[#131A2B] border border-slate-400/[0.14] hover:border-[#38BDF8]/35 transition-all flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400">
+                    <div className="p-2 rounded-lg bg-[#38BDF8]/10 text-[#38BDF8]">
                       <MessageSquare size={16} />
                     </div>
                     <div>
-                      <div className="text-xs font-bold font-mono text-white group-hover:text-amber-400 transition-colors">
+                      <div className="text-xs font-bold font-mono text-[#F8FAFC] group-hover:text-[#38BDF8] transition-colors">
                         Ask Sam KB
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono">
-                        Manage grounded Q&amp;A knowledge
+                      <div className="text-[11px] text-[#94A3B8] font-mono">
+                        Edit verified Q&amp;A grounding
                       </div>
                     </div>
                   </div>
-                  <ChevronRight size={15} className="text-slate-500 group-hover:text-white transition-colors" />
+                  <ChevronRight size={15} className="text-[#94A3B8] group-hover:text-[#38BDF8]" />
                 </Link>
 
                 <Link
                   href="/admin/settings"
-                  className="p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-purple-500/30 transition-all flex items-center justify-between group min-h-[50px]"
+                  className="p-3.5 rounded-xl bg-[#0E1320] hover:bg-[#131A2B] border border-slate-400/[0.14] hover:border-[#6EE7B7]/35 transition-all flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400">
+                    <div className="p-2 rounded-lg bg-[#6EE7B7]/10 text-[#6EE7B7]">
                       <Settings size={16} />
                     </div>
                     <div>
-                      <div className="text-xs font-bold font-mono text-white group-hover:text-purple-400 transition-colors">
+                      <div className="text-xs font-bold font-mono text-[#F8FAFC] group-hover:text-[#6EE7B7] transition-colors">
                         Integrations &amp; Bot
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono">
-                        Telegram, Cal.com, Resend &amp; Gemini
+                      <div className="text-[11px] text-[#94A3B8] font-mono">
+                        Telegram, Cal.com, Resend, Gemini
                       </div>
                     </div>
                   </div>
-                  <ChevronRight size={15} className="text-slate-500 group-hover:text-white transition-colors" />
+                  <ChevronRight size={15} className="text-[#94A3B8] group-hover:text-[#6EE7B7]" />
                 </Link>
 
                 <Link
                   href="/admin/system"
-                  className="p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/[0.06] hover:border-emerald-500/30 transition-all flex items-center justify-between group min-h-[50px]"
+                  className="p-3.5 rounded-xl bg-[#0E1320] hover:bg-[#131A2B] border border-slate-400/[0.14] hover:border-[#38BDF8]/35 transition-all flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+                    <div className="p-2 rounded-lg bg-[#38BDF8]/10 text-[#38BDF8]">
                       <Activity size={16} />
                     </div>
                     <div>
-                      <div className="text-xs font-bold font-mono text-white group-hover:text-emerald-400 transition-colors">
+                      <div className="text-xs font-bold font-mono text-[#F8FAFC] group-hover:text-[#38BDF8] transition-colors">
                         System Health &amp; Backup
                       </div>
-                      <div className="text-[10px] text-slate-400 font-mono">
+                      <div className="text-[11px] text-[#94A3B8] font-mono">
                         Audit stream &amp; SHA-256 export
                       </div>
                     </div>
                   </div>
-                  <ChevronRight size={15} className="text-slate-500 group-hover:text-white transition-colors" />
+                  <ChevronRight size={15} className="text-[#94A3B8] group-hover:text-[#38BDF8]" />
                 </Link>
               </div>
             </div>
 
-            {/* Live System Diagnostics Mini Widget */}
-            <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-3 font-mono">
-              <div className="flex items-center justify-between pb-2 border-b border-white/[0.04]">
+            <div className="p-4 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] space-y-3 font-mono">
+              <div className="flex items-center justify-between pb-2.5 border-b border-slate-400/[0.14]">
                 <div className="flex items-center gap-2">
                   <ShieldCheck
                     size={14}
-                    className={isHealthyOverview ? "text-emerald-400" : "text-amber-400"}
+                    className={isHealthyOverview ? "text-[#6EE7B7]" : "text-[#F59E0B]"}
                   />
-                  <span className="text-xs font-bold text-white">System Diagnostics</span>
+                  <span className="text-xs font-bold text-[#F8FAFC]">System Diagnostics</span>
                 </div>
                 <StatusBadge status={isLoading ? "Checking" : dbStatus} />
               </div>
 
-              <div className="space-y-2 text-[11px]">
-                <div className="flex items-center justify-between text-slate-400">
-                  <span>Database Layer:</span>
-                  <span className="text-slate-200">{dbStatus}</span>
+              <div className="space-y-2 text-[11px] tabular-nums">
+                <div className="flex items-center justify-between text-[#94A3B8]">
+                  <span>Database Layer</span>
+                  <span className="text-[#F8FAFC]">{dbStatus}</span>
                 </div>
-                <div className="flex items-center justify-between text-slate-400">
-                  <span>Telegram · Cal · Resend:</span>
-                  <span className="text-slate-200">
+                <div className="flex items-center justify-between text-[#94A3B8]">
+                  <span>Telegram · Cal · Resend</span>
+                  <span className="text-[#F8FAFC]">
                     {data?.systemHealth.telegram === "Configured" ? "TG" : "—"} ·{" "}
                     {data?.systemHealth.cal === "Configured" ? "Cal" : "—"} ·{" "}
                     {data?.systemHealth.resend === "Configured" ? "Resend" : "—"}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-slate-400">
-                  <span>Version:</span>
-                  <span className="text-sky-400">v{data?.systemHealth.version || "2.0.0"}</span>
+                <div className="flex items-center justify-between text-[#94A3B8]">
+                  <span>Console Version</span>
+                  <span className="text-[#6EE7B7]">v{data?.systemHealth.version || "2.0.0"}</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Live Activity Stream / Audit Log Feed */}
-        <div className="pt-4">
+        {/* Supabase Audit Log Preview */}
+        <div className="pt-2">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2 font-mono">
-              <Activity size={16} className="text-sky-400" />
-              <h2 className="text-sm sm:text-base font-bold text-white uppercase tracking-wider">
+              <Activity size={16} className="text-[#6EE7B7]" />
+              <h2 className="text-sm font-bold text-[#F8FAFC] uppercase tracking-wider">
                 Live Audit Activity
               </h2>
             </div>
             <Link
               href="/admin/system"
-              className="text-xs font-mono text-sky-400 hover:text-sky-300 flex items-center gap-1"
+              className="text-xs font-mono text-[#6EE7B7] hover:underline flex items-center gap-1"
             >
               <span>Audit details</span>
               <ChevronRight size={14} />
             </Link>
           </div>
 
-          <div className="rounded-2xl bg-white/[0.02] border border-white/[0.06] divide-y divide-white/[0.04] overflow-hidden">
+          <div className="rounded-xl bg-[#0E1320] border border-slate-400/[0.14] divide-y divide-slate-400/[0.12] overflow-hidden">
             {isLoading ? (
-              <div className="p-6 text-center text-xs font-mono text-slate-500">
+              <div className="p-6 text-center text-xs font-mono text-[#94A3B8]">
                 Loading activity logs...
               </div>
             ) : data && data.auditLogs.length > 0 ? (
               data.auditLogs.slice(0, 5).map((log) => (
                 <div
                   key={log.id}
-                  className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-xs hover:bg-white/[0.01] transition-colors"
+                  className="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 font-mono text-xs hover:bg-white/[0.02] transition-colors"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 text-[10px] font-bold border border-sky-500/20">
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <span className="px-2 py-0.5 rounded bg-[#6EE7B7]/10 text-[#6EE7B7] text-[10px] font-bold border border-[#6EE7B7]/25">
                       {log.action}
                     </span>
-                    <span className="text-white font-medium">{log.entityType}</span>
+                    <span className="text-[#F8FAFC] font-medium">{log.entityType}</span>
                     {log.entityId && (
-                      <span className="text-slate-500 text-[11px]">#{log.entityId}</span>
+                      <span className="text-[#94A3B8] text-[11px] tabular-nums">
+                        #{log.entityId}
+                      </span>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-3 text-slate-400 text-[11px]">
-                    <span>{log.actorEmail}</span>
-                    <span>•</span>
+                  <div className="flex items-center gap-2.5 text-[#94A3B8] text-[11px] tabular-nums">
+                    <span className="truncate">{log.actorEmail}</span>
+                    <span>·</span>
                     <span>{new Date(log.createdAt).toLocaleTimeString()}</span>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="p-6 text-center text-xs font-mono text-slate-500">
+              <div className="p-6 text-center text-xs font-mono text-[#94A3B8]">
                 No activity logs recorded yet.
               </div>
             )}

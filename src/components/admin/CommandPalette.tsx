@@ -123,33 +123,33 @@ export default function CommandPalette({
       aria-modal="true"
       aria-label="Command Palette"
       onClick={handleClose}
-      className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:pt-24 bg-black/80 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-50 flex items-start justify-center p-4 sm:pt-24 bg-[#07090F]/85 backdrop-blur-sm"
     >
       <div
-        className="w-full max-w-xl rounded-2xl bg-[#090d16] border border-white/[0.12] shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
+        className="w-full max-w-xl rounded-xl bg-[#0B0F1A] border border-slate-400/[0.18] shadow-2xl overflow-hidden flex flex-col max-h-[80vh]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.08] bg-white/[0.02]">
-          <Search size={18} className="text-sky-400 shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-400/[0.14] bg-[#0E1320]">
+          <Search size={17} className="text-[#6EE7B7] shrink-0" />
           <input
             type="text"
             placeholder="Jump to route or action..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
-            className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 focus:outline-none font-mono"
+            className="w-full bg-transparent text-sm text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none font-mono"
           />
           <button
             type="button"
             onClick={handleClose}
             aria-label="Close command palette"
-            className="p-1 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg hover:bg-white/10 text-[#94A3B8] hover:text-[#F8FAFC] transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
         </div>
 
-        <div className="overflow-y-auto p-2 space-y-1">
+        <div className="overflow-y-auto p-2 space-y-1 bg-[#0B0F1A]">
           {filtered.length > 0 ? (
             filtered.map((item, idx) => {
               const Icon = item.icon;
@@ -158,42 +158,45 @@ export default function CommandPalette({
                 <button
                   key={item.id}
                   type="button"
-                  onMouseEnter={() => setSelectedIndex(idx)}
+                  onMouseEnter={() => {
+                    selectedIndexRef.current = idx;
+                    setSelectedIndex(idx);
+                  }}
                   onClick={() => handleSelect(item)}
-                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all text-left text-xs font-mono group cursor-pointer ${
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all text-left text-xs font-mono group cursor-pointer border ${
                     isHighlighted
-                      ? "bg-sky-500/15 text-white border border-sky-500/30"
-                      : "text-slate-300 hover:bg-white/[0.06] hover:text-white border border-transparent"
+                      ? "bg-[#6EE7B7]/12 text-[#6EE7B7] border-[#6EE7B7]/35"
+                      : "text-[#F8FAFC] hover:bg-white/[0.04] border-transparent"
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className={`p-1.5 rounded-lg border transition-colors ${
+                      className={`p-1.5 rounded-lg border transition-colors shrink-0 ${
                         isHighlighted
-                          ? "bg-sky-500/15 border-sky-500/40 text-sky-400"
-                          : "bg-white/[0.03] border-white/[0.06] text-slate-400 group-hover:border-sky-500/40 group-hover:text-sky-400"
+                          ? "bg-[#6EE7B7]/15 border-[#6EE7B7]/40 text-[#6EE7B7]"
+                          : "bg-[#0E1320] border-slate-400/[0.14] text-[#94A3B8]"
                       }`}
                     >
                       <Icon size={15} />
                     </div>
-                    <span>{item.title}</span>
+                    <span className="truncate">{item.title}</span>
                   </div>
-                  <span className="text-[10px] uppercase text-slate-400 px-2 py-0.5 rounded bg-white/[0.03]">
+                  <span className="text-[10px] uppercase text-[#94A3B8] px-2 py-0.5 rounded bg-[#0E1320] border border-slate-400/[0.12] shrink-0 ml-2">
                     {item.category}
                   </span>
                 </button>
               );
             })
           ) : (
-            <div className="p-8 text-center text-xs text-slate-400 font-mono">
+            <div className="p-8 text-center text-xs text-[#94A3B8] font-mono">
               No matching commands or routes found.
             </div>
           )}
         </div>
 
-        <div className="px-4 py-2.5 border-t border-white/[0.06] bg-white/[0.01] flex items-center justify-between text-[10px] font-mono text-slate-400">
-          <span>Navigate: ↑↓ / Enter / Click</span>
-          <span>ESC to close</span>
+        <div className="px-4 py-2.5 border-t border-slate-400/[0.14] bg-[#0E1320] flex items-center justify-between text-[10px] font-mono text-[#94A3B8]">
+          <span>ArrowUp/Down · Enter · Click</span>
+          <span>Escape to close</span>
         </div>
       </div>
     </div>

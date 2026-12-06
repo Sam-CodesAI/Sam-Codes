@@ -42,7 +42,6 @@ export default function AdminSettingsPage() {
     resend: string;
   } | null>(null);
 
-  // Telegram Integration State
   const [telegramStatus, setTelegramStatus] = useState<{
     configured: boolean;
     hasSecret: boolean;
@@ -65,7 +64,6 @@ export default function AdminSettingsPage() {
   const [isSimulating, setIsSimulating] = useState(false);
   const [simInquiryCreatedId, setSimInquiryCreatedId] = useState<string | null>(null);
 
-  // Gemini Intelligence State
   const [geminiStatus, setGeminiStatus] = useState<{
     configured: boolean;
     model: string;
@@ -112,7 +110,7 @@ export default function AdminSettingsPage() {
         }
       }
     } catch {
-      // Non-blocking status check
+      // Non-blocking
     }
   };
 
@@ -124,7 +122,7 @@ export default function AdminSettingsPage() {
         setGeminiStatus(data);
       }
     } catch {
-      // Non-blocking status check
+      // Non-blocking
     }
   };
 
@@ -142,7 +140,7 @@ export default function AdminSettingsPage() {
         }
       }
     } catch {
-      // Non-blocking status check
+      // Non-blocking
     }
   };
 
@@ -314,8 +312,8 @@ export default function AdminSettingsPage() {
       if (res.ok) {
         const json = await res.json();
         const r = json.result;
-        const metaDesc = `Phase: ${r.phase} • Latency: ${r.latencyMs}ms${
-          r.leadQualified ? " • [QUALIFIED]" : ""
+        const metaDesc = `Phase: ${r.phase} · Latency: ${r.latencyMs}ms${
+          r.leadQualified ? " · QUALIFIED" : ""
         }`;
         setSimLogs((prev) => [
           ...prev,
@@ -410,7 +408,7 @@ export default function AdminSettingsPage() {
   if (isLoading || !settings) {
     return (
       <AdminShell>
-        <div className="p-16 text-center text-xs font-mono text-slate-500">
+        <div className="p-16 text-center text-xs font-mono text-[#94A3B8]">
           Loading integrations configuration...
         </div>
       </AdminShell>
@@ -419,36 +417,36 @@ export default function AdminSettingsPage() {
 
   return (
     <AdminShell>
-      <div className="space-y-6 pb-20 animate-in fade-in duration-300">
+      <div className="space-y-6 pb-20">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-400/[0.14]">
           <div>
-            <div className="flex items-center gap-2 mb-1.5 font-mono text-xs text-sky-400 uppercase tracking-widest">
+            <div className="flex items-center gap-2 mb-1.5 font-mono text-xs text-[#6EE7B7] uppercase tracking-wider">
               <Settings size={14} />
               <span>Integrations &amp; Ops Controls</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F8FAFC] tracking-tight">
               Telegram, Cal.com, Resend &amp; Gemini
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1 font-mono">
-              Live automation pipelines, contact intake flags, webhook controls, and agent simulation.
+            <p className="text-xs sm:text-sm text-[#94A3B8] mt-1 font-mono">
+              Live automation pipelines, contact intake toggles, webhook controls, and bot simulator.
             </p>
           </div>
         </div>
 
         {/* Active Integrations Overview */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-sky-500/10 text-sky-400">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="p-4 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2 rounded-xl bg-[#6EE7B7]/10 text-[#6EE7B7] border border-[#6EE7B7]/25 shrink-0">
                 <Bot size={16} />
               </div>
-              <div>
-                <div className="text-xs font-bold text-white font-mono">Telegram Qualifier</div>
-                <div className="text-[11px] text-slate-400 font-mono">
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#F8FAFC] font-mono">Telegram Bot</div>
+                <div className="text-[11px] text-[#94A3B8] font-mono truncate">
                   {telegramStatus?.botInfo?.username
                     ? `@${telegramStatus.botInfo.username}`
-                    : "Webhook + Agent FSM"}
+                    : "Webhook & FSM"}
                 </div>
               </div>
             </div>
@@ -461,14 +459,14 @@ export default function AdminSettingsPage() {
             />
           </div>
 
-          <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400">
+          <div className="p-4 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2 rounded-xl bg-[#38BDF8]/10 text-[#38BDF8] border border-[#38BDF8]/25 shrink-0">
                 <Calendar size={16} />
               </div>
-              <div>
-                <div className="text-xs font-bold text-white font-mono">Cal.com API v2</div>
-                <div className="text-[11px] text-slate-400 font-mono">
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#F8FAFC] font-mono">Cal.com v2</div>
+                <div className="text-[11px] text-[#94A3B8] font-mono truncate">
                   cal.com/sam-codesai/15min
                 </div>
               </div>
@@ -476,15 +474,15 @@ export default function AdminSettingsPage() {
             <StatusBadge status={integrationsHealth?.cal || "Not configured"} />
           </div>
 
-          <div className="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+          <div className="p-4 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="p-2 rounded-xl bg-[#6EE7B7]/10 text-[#6EE7B7] border border-[#6EE7B7]/25 shrink-0">
                 <Mail size={16} />
               </div>
-              <div>
-                <div className="text-xs font-bold text-white font-mono">Resend Alerts</div>
-                <div className="text-[11px] text-slate-400 font-mono">
-                  Contact form email dispatch
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-[#F8FAFC] font-mono">Resend Email</div>
+                <div className="text-[11px] text-[#94A3B8] font-mono truncate">
+                  Contact form alerts
                 </div>
               </div>
             </div>
@@ -493,26 +491,26 @@ export default function AdminSettingsPage() {
         </div>
 
         {/* Ops Runtime Toggles */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-4">
+        <div className="p-5 sm:p-6 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] space-y-4">
           <div className="flex items-center gap-2">
-            <Sliders size={16} className="text-purple-400" />
-            <h2 className="text-sm font-bold text-white font-mono uppercase tracking-wider">
+            <Sliders size={16} className="text-[#38BDF8]" />
+            <h2 className="text-sm font-bold text-[#F8FAFC] font-mono uppercase tracking-wider">
               Runtime Ops Toggles
             </h2>
           </div>
 
           <div className="space-y-3">
-            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.04] flex items-center justify-between">
+            <label className="p-4 rounded-xl bg-[#07090F] border border-slate-400/[0.14] flex items-center justify-between gap-4 cursor-pointer">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-sky-500/10 text-sky-400">
+                <div className="p-2 rounded-lg bg-[#6EE7B7]/10 text-[#6EE7B7]">
                   <Inbox size={16} />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-white font-mono">
-                    Client Contact Form (`/api/contact`)
+                  <div className="text-xs font-semibold text-[#F8FAFC] font-mono">
+                    Client Contact Form (/api/contact)
                   </div>
-                  <div className="text-[11px] text-slate-400 font-mono">
-                    Accept inbound briefs via POST /api/contact with Telegram &amp; Resend alerts
+                  <div className="text-[11px] text-[#94A3B8] font-mono">
+                    Accept inbound briefs with instant Telegram and Resend alerts
                   </div>
                 </div>
               </div>
@@ -520,21 +518,21 @@ export default function AdminSettingsPage() {
                 type="checkbox"
                 checked={settings.allowContactForm}
                 onChange={(e) => handleUpdate("allowContactForm", e.target.checked)}
-                className="w-5 h-5 rounded bg-white/[0.05] border-white/[0.2] text-sky-500 focus:ring-0 cursor-pointer"
+                className="w-5 h-5 rounded accent-[#6EE7B7] cursor-pointer shrink-0"
               />
-            </div>
+            </label>
 
-            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.04] flex items-center justify-between">
+            <label className="p-4 rounded-xl bg-[#07090F] border border-slate-400/[0.14] flex items-center justify-between gap-4 cursor-pointer">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400">
+                <div className="p-2 rounded-lg bg-[#38BDF8]/10 text-[#38BDF8]">
                   <BarChart3 size={16} />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-white font-mono">
+                  <div className="text-xs font-semibold text-[#F8FAFC] font-mono">
                     Privacy Telemetry Ingestion
                   </div>
-                  <div className="text-[11px] text-slate-400 font-mono">
-                    Record anonymous page views, referral channels, and device distribution
+                  <div className="text-[11px] text-[#94A3B8] font-mono">
+                    Record anonymous page views, referral channels, and device types
                   </div>
                 </div>
               </div>
@@ -542,39 +540,39 @@ export default function AdminSettingsPage() {
                 type="checkbox"
                 checked={settings.analyticsEnabled}
                 onChange={(e) => handleUpdate("analyticsEnabled", e.target.checked)}
-                className="w-5 h-5 rounded bg-white/[0.05] border-white/[0.2] text-sky-500 focus:ring-0 cursor-pointer"
+                className="w-5 h-5 rounded accent-[#6EE7B7] cursor-pointer shrink-0"
               />
-            </div>
+            </label>
           </div>
         </div>
 
-        {/* TELEGRAM AI QUALIFIER & LIVE SIMULATOR */}
-        <div className="p-6 rounded-2xl bg-white/[0.02] border border-white/[0.08] space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
+        {/* Telegram + Gemini + Simulator */}
+        <div className="p-5 sm:p-6 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-400/[0.14] pb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-sky-500/10 text-sky-400 border border-sky-500/20">
+              <div className="p-2.5 rounded-xl bg-[#6EE7B7]/10 text-[#6EE7B7] border border-[#6EE7B7]/25">
                 <Bot size={20} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-white font-mono flex items-center gap-2">
-                  Telegram AI Qualifier &amp; Webhook Bridge
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">
-                    SUPABASE SESSIONS
-                  </span>
-                </h3>
-                <p className="text-xs text-slate-400 font-mono">
-                  Durable `telegram_sessions` qualification with Cal.com slot injection and CRM lead logging
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h3 className="text-sm font-bold text-[#F8FAFC] font-mono">
+                    Telegram AI Qualifier &amp; Webhook Bridge
+                  </h3>
+                  <StatusBadge status="Active" />
+                </div>
+                <p className="text-xs text-[#94A3B8] font-mono mt-0.5">
+                  Durable telegram_sessions qualification with Cal.com slot links and CRM logging
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 text-xs font-mono text-[#F8FAFC]">
               <span
-                className={`w-2.5 h-2.5 rounded-full ${
-                  telegramStatus?.configured ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
+                className={`w-2 h-2 rounded-full ${
+                  telegramStatus?.configured ? "bg-[#6EE7B7]" : "bg-[#F59E0B]"
                 }`}
               />
-              <span className="text-xs font-mono text-slate-300">
+              <span>
                 {telegramStatus?.configured
                   ? `@${telegramStatus.botInfo?.username || "Telegram Bot"} Connected`
                   : "Simulation Mode"}
@@ -582,17 +580,17 @@ export default function AdminSettingsPage() {
             </div>
           </div>
 
-          {/* Architecture Details Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs font-mono">
-            <div className="p-3 rounded-xl bg-white/[0.01] border border-white/[0.04]">
-              <div className="text-slate-500 text-[10px] uppercase">Webhook Endpoint</div>
-              <div className="text-slate-300 truncate mt-1">/api/telegram/webhook</div>
+          {/* Telemetry Tiles */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono tabular-nums">
+            <div className="p-3 rounded-xl bg-[#07090F] border border-slate-400/[0.14]">
+              <div className="text-[#94A3B8] text-[10px] uppercase">Webhook Route</div>
+              <div className="text-[#F8FAFC] truncate mt-1">/api/telegram/webhook</div>
             </div>
-            <div className="p-3 rounded-xl bg-white/[0.01] border border-white/[0.04]">
-              <div className="text-slate-500 text-[10px] uppercase">Active Gemini Model</div>
+            <div className="p-3 rounded-xl bg-[#07090F] border border-slate-400/[0.14]">
+              <div className="text-[#94A3B8] text-[10px] uppercase">Active Gemini Model</div>
               <div
-                className={`font-bold mt-1 truncate ${
-                  geminiStatus?.configured ? "text-emerald-400" : "text-amber-400"
+                className={`font-semibold mt-1 truncate ${
+                  geminiStatus?.configured ? "text-[#6EE7B7]" : "text-[#F59E0B]"
                 }`}
               >
                 {geminiStatus?.configured
@@ -600,30 +598,30 @@ export default function AdminSettingsPage() {
                   : "Deterministic FSM"}
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-white/[0.01] border border-white/[0.04]">
-              <div className="text-slate-500 text-[10px] uppercase">Active 2h Sessions</div>
-              <div className="text-emerald-400 font-bold mt-1">
+            <div className="p-3 rounded-xl bg-[#07090F] border border-slate-400/[0.14]">
+              <div className="text-[#94A3B8] text-[10px] uppercase">Active 2h Sessions</div>
+              <div className="text-[#6EE7B7] font-semibold mt-1">
                 {telegramStatus?.activeSessions ?? 0} active
               </div>
             </div>
-            <div className="p-3 rounded-xl bg-white/[0.01] border border-white/[0.04]">
-              <div className="text-slate-500 text-[10px] uppercase">Security Guardrail</div>
-              <div className="text-sky-400 flex items-center gap-1 mt-1">
+            <div className="p-3 rounded-xl bg-[#07090F] border border-slate-400/[0.14]">
+              <div className="text-[#94A3B8] text-[10px] uppercase">Rate Limit</div>
+              <div className="text-[#38BDF8] flex items-center gap-1.5 mt-1">
                 <ShieldCheck size={13} />
-                40 req/min Rate Limit
+                40 req/min
               </div>
             </div>
           </div>
 
-          {/* Set Telegram Webhook Control */}
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs font-mono text-white font-bold">
-                <Link2 size={14} className="text-sky-400" />
+          {/* Webhook Control */}
+          <div className="p-4 rounded-xl bg-[#07090F] border border-slate-400/[0.14] space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#F8FAFC] font-semibold">
+                <Link2 size={14} className="text-[#6EE7B7]" />
                 <span>Webhook Registration</span>
               </div>
               {telegramStatus?.webhookInfo?.url && (
-                <span className="text-[11px] font-mono text-emerald-400 truncate max-w-xs">
+                <span className="text-[11px] font-mono text-[#6EE7B7] truncate">
                   Bound: {telegramStatus.webhookInfo.url}
                 </span>
               )}
@@ -634,13 +632,13 @@ export default function AdminSettingsPage() {
                 value={webhookUrlInput}
                 onChange={(e) => setWebhookUrlInput(e.target.value)}
                 placeholder="https://sam-codes.vercel.app/api/telegram/webhook"
-                className="flex-1 px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-500 min-h-[44px]"
+                className="flex-1 px-3 py-2 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] text-xs font-mono text-[#F8FAFC] placeholder:text-slate-600 focus:outline-none focus:border-[#6EE7B7] focus:ring-2 focus:ring-[#6EE7B7]/20 min-h-[44px]"
               />
               <button
                 type="button"
                 onClick={handleSetWebhook}
                 disabled={isSettingWebhook || !webhookUrlInput.trim()}
-                className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-mono font-bold text-xs flex items-center gap-2 transition-colors min-h-[44px] cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#6EE7B7] hover:bg-[#34D399] disabled:opacity-50 text-[#07090F] font-mono font-semibold text-xs flex items-center justify-center gap-2 transition-colors min-h-[44px] cursor-pointer"
               >
                 <Zap size={14} />
                 <span>{isSettingWebhook ? "Registering..." : "Set Webhook"}</span>
@@ -648,44 +646,36 @@ export default function AdminSettingsPage() {
             </div>
           </div>
 
-          {/* GOOGLE GEMINI INTELLIGENCE ENGINE */}
-          <div className="p-4 rounded-xl bg-gradient-to-r from-sky-500/[0.04] to-purple-500/[0.04] border border-sky-500/20 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/[0.06] pb-3">
+          {/* Gemini Card */}
+          <div className="p-4 rounded-xl bg-[#07090F] border border-[#38BDF8]/25 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-400/[0.14] pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                <div className="p-2 rounded-lg bg-[#38BDF8]/10 text-[#38BDF8] border border-[#38BDF8]/25">
                   <Sparkles size={16} />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-white font-mono flex items-center gap-2">
-                    Google Gemini Intelligence
-                    {geminiStatus?.configured ? (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                        ACTIVE ({geminiStatus.source === "env" ? "ENV" : "DATABASE"})
-                      </span>
-                    ) : (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                        FALLBACK (DETERMINISTIC)
-                      </span>
-                    )}
+                  <div className="text-xs font-bold text-[#F8FAFC] font-mono flex items-center gap-2 flex-wrap">
+                    <span>Google Gemini Intelligence</span>
+                    <StatusBadge status={geminiStatus?.configured ? "Active" : "Pending"} />
                   </div>
-                  <div className="text-[11px] text-slate-400 font-mono">
+                  <div className="text-[11px] text-[#94A3B8] font-mono">
                     Powers Telegram qualification, Ask Sam RAG synthesis, and lead extraction
                   </div>
                 </div>
               </div>
 
               {geminiStatus?.maskedKey && (
-                <div className="text-[11px] font-mono text-slate-400 flex items-center gap-2">
-                  <span className="text-slate-500">Key:</span>
-                  <code className="px-2 py-0.5 rounded bg-white/[0.05] border border-white/[0.1] text-sky-300 break-all truncate">
+                <div className="text-[11px] font-mono text-[#94A3B8] flex items-center gap-2">
+                  <span>Key:</span>
+                  <code className="px-2 py-0.5 rounded bg-[#0E1320] border border-slate-400/[0.14] text-[#38BDF8]">
                     {geminiStatus.maskedKey}
                   </code>
                   {geminiStatus.source === "database" && (
                     <button
                       type="button"
                       onClick={() => setConfirmRemoveGeminiOpen(true)}
-                      className="text-slate-500 hover:text-rose-400 transition-colors p-1 cursor-pointer"
-                      title="Remove key from database"
+                      aria-label="Remove database Gemini key"
+                      className="text-[#94A3B8] hover:text-[#F43F5E] transition-colors p-1 cursor-pointer"
                     >
                       <Trash2 size={13} />
                     </button>
@@ -696,25 +686,23 @@ export default function AdminSettingsPage() {
 
             <div className="space-y-3">
               <div className="flex flex-col sm:flex-row gap-2">
-                <div className="relative flex-1">
-                  <input
-                    type="password"
-                    value={geminiKeyInput}
-                    onChange={(e) => setGeminiKeyInput(e.target.value)}
-                    placeholder={
-                      geminiStatus?.configured
-                        ? "Enter new Gemini API key to update..."
-                        : "Paste Gemini API Key (e.g. AIza...)"
-                    }
-                    className="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/[0.1] text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-500 min-h-[44px]"
-                  />
-                </div>
+                <input
+                  type="password"
+                  value={geminiKeyInput}
+                  onChange={(e) => setGeminiKeyInput(e.target.value)}
+                  placeholder={
+                    geminiStatus?.configured
+                      ? "Enter new Gemini API key to update..."
+                      : "Paste Gemini API Key (e.g. AIza...)"
+                  }
+                  className="flex-1 px-3 py-2 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] text-xs font-mono text-[#F8FAFC] placeholder:text-slate-600 focus:outline-none focus:border-[#6EE7B7] focus:ring-2 focus:ring-[#6EE7B7]/20 min-h-[44px]"
+                />
                 <div className="flex gap-2">
                   <button
                     type="button"
                     disabled={isSavingGemini || !geminiKeyInput.trim()}
                     onClick={handleSaveGeminiKey}
-                    className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-mono font-bold text-xs flex items-center gap-2 transition-colors min-h-[44px] cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#6EE7B7] hover:bg-[#34D399] disabled:opacity-50 text-[#07090F] font-mono font-semibold text-xs flex items-center gap-2 transition-colors min-h-[44px] cursor-pointer"
                   >
                     <Key size={14} />
                     {isSavingGemini ? "Verifying..." : "Save Key"}
@@ -723,29 +711,29 @@ export default function AdminSettingsPage() {
                     type="button"
                     disabled={isTestingGemini || (!geminiStatus?.configured && !geminiKeyInput.trim())}
                     onClick={handleTestGemini}
-                    className="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] disabled:opacity-50 text-slate-200 font-mono text-xs flex items-center gap-2 border border-white/[0.1] transition-colors min-h-[44px] cursor-pointer"
+                    className="px-4 py-2 rounded-xl bg-[#0E1320] hover:bg-white/[0.06] disabled:opacity-50 text-[#F8FAFC] font-mono text-xs flex items-center gap-2 border border-slate-400/[0.14] transition-colors min-h-[44px] cursor-pointer"
                   >
                     <Zap
                       size={14}
-                      className={isTestingGemini ? "animate-spin text-amber-400" : "text-sky-400"}
+                      className={isTestingGemini ? "animate-spin text-[#F59E0B]" : "text-[#38BDF8]"}
                     />
-                    {isTestingGemini ? "Pinging..." : "Test Connection"}
+                    {isTestingGemini ? "Pinging..." : "Test"}
                   </button>
                 </div>
               </div>
 
               {geminiFeedback && (
                 <div
-                  className={`p-2.5 rounded-lg text-xs font-mono flex items-center gap-2 ${
+                  className={`p-2.5 rounded-xl text-xs font-mono flex items-center gap-2 border ${
                     geminiFeedback.success
-                      ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-300"
-                      : "bg-rose-500/10 border border-rose-500/20 text-rose-300"
+                      ? "bg-[#6EE7B7]/10 border-[#6EE7B7]/30 text-[#6EE7B7]"
+                      : "bg-[#F43F5E]/10 border-[#F43F5E]/30 text-[#F43F5E]"
                   }`}
                 >
                   {geminiFeedback.success ? (
-                    <CheckCircle2 size={14} className="text-emerald-400 shrink-0" />
+                    <CheckCircle2 size={14} className="shrink-0" />
                   ) : (
-                    <AlertCircle size={14} className="text-rose-400 shrink-0" />
+                    <AlertCircle size={14} className="shrink-0" />
                   )}
                   <span>{geminiFeedback.message}</span>
                 </div>
@@ -753,29 +741,29 @@ export default function AdminSettingsPage() {
             </div>
           </div>
 
-          {/* Interactive Simulation Playground */}
-          <div className="p-4 rounded-xl bg-black/40 border border-white/[0.06] space-y-4">
+          {/* Interactive Simulator */}
+          <div className="p-4 rounded-xl bg-[#07090F] border border-slate-400/[0.14] space-y-4">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-mono text-slate-400 flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400" />
-                Live Agent Conversation Simulator
+              <div className="text-xs font-mono text-[#F8FAFC] flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-[#6EE7B7]" />
+                <span>Live Agent Simulator</span>
               </div>
               {simLogs.length > 0 && (
                 <button
                   type="button"
                   onClick={handleResetSimulation}
-                  className="text-[11px] font-mono text-slate-400 hover:text-rose-400 flex items-center gap-1 transition-colors min-h-[32px] px-2 cursor-pointer"
+                  className="text-[11px] font-mono text-[#94A3B8] hover:text-[#F43F5E] flex items-center gap-1 transition-colors px-2 py-1 cursor-pointer"
                 >
                   <RotateCcw size={12} />
-                  Reset Session
+                  <span>Reset</span>
                 </button>
               )}
             </div>
 
-            <div className="min-h-[160px] max-h-[300px] overflow-y-auto space-y-3 p-3 rounded-lg bg-white/[0.01] border border-white/[0.03]">
+            <div className="min-h-[160px] max-h-[300px] overflow-y-auto space-y-3 p-3 rounded-xl bg-[#0E1320] border border-slate-400/[0.14]">
               {simLogs.length === 0 ? (
-                <div className="text-center py-8 text-xs font-mono text-slate-500">
-                  No simulated messages yet. Send a test message below or click a quick prompt to test Telegram qualification.
+                <div className="text-center py-8 text-xs font-mono text-[#94A3B8]">
+                  No simulated messages yet. Click a quick prompt or type a message below.
                 </div>
               ) : (
                 simLogs.map((log, idx) => (
@@ -785,11 +773,11 @@ export default function AdminSettingsPage() {
                       log.sender === "user" ? "items-end" : "items-start"
                     }`}
                   >
-                    <div className="text-[9px] font-mono text-slate-500 mb-1 flex items-center gap-2">
-                      <span>{log.sender === "user" ? "You (Client)" : "Samarth's AI Qualifier"}</span>
+                    <div className="text-[10px] font-mono text-[#94A3B8] mb-1 flex items-center gap-2 tabular-nums">
+                      <span>{log.sender === "user" ? "You" : "AI Qualifier"}</span>
                       <span>{log.time}</span>
                       {log.meta && (
-                        <span className="text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded">
+                        <span className="text-[#38BDF8] bg-[#38BDF8]/10 px-1.5 py-0.5 rounded">
                           {log.meta}
                         </span>
                       )}
@@ -797,8 +785,8 @@ export default function AdminSettingsPage() {
                     <div
                       className={`max-w-[85%] p-3 rounded-xl text-xs font-mono whitespace-pre-wrap leading-relaxed ${
                         log.sender === "user"
-                          ? "bg-sky-600/20 text-sky-200 border border-sky-500/30"
-                          : "bg-white/[0.04] text-slate-200 border border-white/[0.08]"
+                          ? "bg-[#6EE7B7]/12 text-[#F8FAFC] border border-[#6EE7B7]/35"
+                          : "bg-[#07090F] text-[#F8FAFC] border border-slate-400/[0.14]"
                       }`}
                     >
                       {log.text}
@@ -809,22 +797,22 @@ export default function AdminSettingsPage() {
             </div>
 
             {simInquiryCreatedId && (
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-xs font-mono text-emerald-300">
+              <div className="p-3 rounded-xl bg-[#6EE7B7]/10 border border-[#6EE7B7]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-mono text-[#6EE7B7]">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 size={16} className="text-emerald-400" />
-                  <span>Lead qualified &amp; recorded in Supabase `inquiries` table!</span>
+                  <CheckCircle2 size={16} />
+                  <span>Lead qualified and saved to Supabase inquiries!</span>
                 </div>
                 <a
                   href={`/admin/inquiries?id=${simInquiryCreatedId}`}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-white font-bold transition-colors"
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#6EE7B7] text-[#07090F] font-semibold"
                 >
-                  View in Inquiries
+                  <span>View Inquiry</span>
                   <ExternalLink size={12} />
                 </a>
               </div>
             )}
 
-            <div className="flex flex-wrap gap-2 pt-1">
+            <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 disabled={isSimulating}
@@ -833,7 +821,7 @@ export default function AdminSettingsPage() {
                     "Hi! I need a Telegram lead qualification bot with Cal.com scheduling synced to Supabase."
                   )
                 }
-                className="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-[11px] font-mono text-slate-300 border border-white/[0.06] transition-colors min-h-[36px] cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#0E1320] hover:bg-white/[0.06] text-[11px] font-mono text-[#94A3B8] hover:text-[#F8FAFC] border border-slate-400/[0.14] transition-colors min-h-[36px] cursor-pointer"
               >
                 1. Inquire Telegram + Cal Bot
               </button>
@@ -845,7 +833,7 @@ export default function AdminSettingsPage() {
                     "Our target launch is 2 weeks, and my email is test.lead@example.com."
                   )
                 }
-                className="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-[11px] font-mono text-slate-300 border border-white/[0.06] transition-colors min-h-[36px] cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#0E1320] hover:bg-white/[0.06] text-[11px] font-mono text-[#94A3B8] hover:text-[#F8FAFC] border border-slate-400/[0.14] transition-colors min-h-[36px] cursor-pointer"
               >
                 2. Provide Timeline &amp; Email
               </button>
@@ -855,7 +843,7 @@ export default function AdminSettingsPage() {
                 onClick={() =>
                   handleSimulateMessage("Tell me about SutraDB v5.6.1 benchmarks.")
                 }
-                className="px-3 py-1.5 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] text-[11px] font-mono text-slate-300 border border-white/[0.06] transition-colors min-h-[36px] cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-[#0E1320] hover:bg-white/[0.06] text-[11px] font-mono text-[#94A3B8] hover:text-[#F8FAFC] border border-slate-400/[0.14] transition-colors min-h-[36px] cursor-pointer"
               >
                 3. Query SutraDB FAQ
               </button>
@@ -873,13 +861,13 @@ export default function AdminSettingsPage() {
                   }
                 }}
                 placeholder="Type a simulated client message..."
-                className="flex-1 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.1] text-xs font-mono text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-500 min-h-[44px]"
+                className="flex-1 px-3 py-2 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] text-xs font-mono text-[#F8FAFC] placeholder:text-slate-600 focus:outline-none focus:border-[#6EE7B7] focus:ring-2 focus:ring-[#6EE7B7]/20 min-h-[44px]"
               />
               <button
                 type="button"
                 onClick={() => handleSimulateMessage()}
                 disabled={isSimulating || !simMessage.trim()}
-                className="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-mono font-bold text-xs flex items-center gap-2 transition-colors min-h-[44px] cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#6EE7B7] hover:bg-[#34D399] disabled:opacity-50 text-[#07090F] font-mono font-semibold text-xs flex items-center gap-2 transition-colors min-h-[44px] cursor-pointer"
               >
                 <Send size={14} />
                 {isSimulating ? "Thinking..." : "Send"}

@@ -22,37 +22,35 @@ export default function SaveBar({
   onPreview,
   onPublish,
   onDiscard,
-  publishLabel = "Publish",
+  publishLabel = "Save Changes",
 }: SaveBarProps) {
   return (
-    <div className="fixed bottom-16 sm:bottom-4 left-0 right-0 z-40 px-4 pointer-events-none">
+    <div className="fixed bottom-16 lg:bottom-4 left-0 right-0 z-40 px-4 pointer-events-none">
       <div className="max-w-4xl mx-auto pointer-events-auto">
-        <div className="p-3 sm:p-4 rounded-2xl bg-[#0b101d]/90 border border-white/[0.12] backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-between gap-3">
-          {/* Status & Last Saved */}
+        <div className="p-3 sm:p-4 rounded-xl bg-[#0E1320]/95 border border-slate-400/[0.18] backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-xs font-mono">
             <span
               className={`w-2 h-2 rounded-full ${
-                isDirty ? "bg-amber-400 animate-pulse" : "bg-emerald-400"
+                isDirty ? "bg-[#F59E0B] animate-pulse" : "bg-[#6EE7B7]"
               }`}
             />
-            <span className="text-slate-300">
+            <span className="text-[#F8FAFC]">
               {isDirty ? "Unsaved changes" : "All changes saved"}
             </span>
             {lastSavedAt && (
-              <span className="hidden sm:inline text-slate-400 text-[11px]">
-                • {lastSavedAt}
+              <span className="hidden sm:inline text-[#94A3B8] text-[11px] tabular-nums">
+                · {lastSavedAt}
               </span>
             )}
           </div>
 
-          {/* Action Buttons */}
           <div className="flex items-center gap-2 ml-auto">
             {isDirty && onDiscard && (
               <button
                 type="button"
                 onClick={onDiscard}
                 disabled={isSaving}
-                className="px-3.5 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white text-xs font-mono transition-colors flex items-center gap-1.5 cursor-pointer min-h-[44px]"
+                className="px-3.5 py-2 rounded-xl bg-[#07090F] hover:bg-white/[0.06] border border-slate-400/[0.14] text-[#94A3B8] hover:text-[#F8FAFC] text-xs font-mono transition-colors flex items-center gap-1.5 cursor-pointer min-h-[42px]"
               >
                 <RotateCcw size={13} />
                 <span className="hidden sm:inline">Discard</span>
@@ -64,9 +62,9 @@ export default function SaveBar({
                 type="button"
                 onClick={onPreview}
                 disabled={isSaving}
-                className="px-3.5 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white text-xs font-mono transition-colors flex items-center gap-1.5 cursor-pointer min-h-[44px]"
+                className="px-3.5 py-2 rounded-xl bg-[#07090F] hover:bg-white/[0.06] border border-slate-400/[0.14] text-[#94A3B8] hover:text-[#F8FAFC] text-xs font-mono transition-colors flex items-center gap-1.5 cursor-pointer min-h-[42px]"
               >
-                <Eye size={13} className="text-sky-400" />
+                <Eye size={13} className="text-[#38BDF8]" />
                 <span>Preview</span>
               </button>
             )}
@@ -75,12 +73,12 @@ export default function SaveBar({
               type="button"
               onClick={onSaveDraft}
               disabled={isSaving}
-              className="px-4 py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-white text-xs font-mono transition-colors flex items-center gap-1.5 cursor-pointer min-h-[44px]"
+              className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-slate-400/[0.14] text-[#F8FAFC] text-xs font-mono transition-colors flex items-center gap-1.5 cursor-pointer min-h-[42px]"
             >
               {isSaving ? (
-                <Loader2 size={13} className="animate-spin text-sky-400" />
+                <Loader2 size={13} className="animate-spin text-[#6EE7B7]" />
               ) : (
-                <Save size={13} className="text-sky-400" />
+                <Save size={13} className="text-[#6EE7B7]" />
               )}
               <span>Save Draft</span>
             </button>
@@ -90,7 +88,7 @@ export default function SaveBar({
                 type="button"
                 onClick={onPublish}
                 disabled={isSaving}
-                className="px-5 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs font-mono transition-all flex items-center gap-1.5 shadow-lg shadow-sky-500/20 cursor-pointer min-h-[44px]"
+                className="px-5 py-2 rounded-xl bg-[#6EE7B7] hover:bg-[#34D399] text-[#07090F] font-semibold text-xs font-mono transition-all flex items-center gap-1.5 cursor-pointer min-h-[42px]"
               >
                 <Send size={13} />
                 <span>{publishLabel}</span>

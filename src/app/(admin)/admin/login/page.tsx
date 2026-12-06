@@ -56,38 +56,38 @@ function AdminLoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#06080f] relative overflow-hidden">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full bg-sky-500/10 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 left-1/3 w-80 h-80 rounded-full bg-purple-500/10 blur-[100px] pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center p-4 bg-[#07090F] midnight-grid-bg relative overflow-hidden">
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 rounded-full aurora-mint pointer-events-none" />
+      <div className="absolute bottom-1/4 left-1/3 w-80 h-80 rounded-full aurora-cyan pointer-events-none" />
 
       <div className="w-full max-w-md relative z-10">
-        <div className="p-6 sm:p-8 rounded-3xl bg-[#090d16]/90 border border-white/[0.1] backdrop-blur-2xl shadow-2xl">
+        <div className="p-6 sm:p-8 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] shadow-2xl">
           <div className="flex flex-col items-center text-center mb-8">
-            <div className="w-12 h-12 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-sky-400 flex items-center justify-center mb-4">
-              <Terminal size={22} />
+            <div className="w-12 h-12 rounded-xl bg-[#6EE7B7]/10 border border-[#6EE7B7]/30 text-[#6EE7B7] flex items-center justify-center mb-4">
+              <Terminal size={20} />
             </div>
-            <h1 className="text-xl font-bold font-mono tracking-tight text-white mb-1">
-              SAM CODES // CMD
+            <h1 className="text-lg font-bold font-mono tracking-tight text-[#F8FAFC] mb-1">
+              SAM CODES · COMMAND CENTER
             </h1>
-            <p className="text-xs text-slate-400 font-mono">
-              Ops &amp; CRM Console • Private Access
+            <p className="text-xs text-[#94A3B8] font-mono">
+              Ops &amp; CRM Console · Private Access
             </p>
           </div>
 
           {error && (
-            <div className="mb-6 p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-mono flex items-center gap-2.5">
-              <AlertCircle size={16} className="text-rose-400 shrink-0" />
+            <div className="mb-6 p-3.5 rounded-xl bg-[#F43F5E]/10 border border-[#F43F5E]/30 text-[#F8FAFC] text-xs font-mono flex items-center gap-2.5">
+              <AlertCircle size={16} className="text-[#F43F5E] shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1.5">
+              <label className="block text-[11px] font-mono text-[#94A3B8] uppercase tracking-wider mb-1.5">
                 Admin Email
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#94A3B8]">
                   <Mail size={15} />
                 </div>
                 <input
@@ -96,18 +96,18 @@ function AdminLoginForm() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] focus:border-sky-500/50 text-xs font-mono text-white placeholder:text-slate-600 focus:outline-none transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#07090F] border border-slate-400/[0.14] focus:border-[#6EE7B7] focus:ring-2 focus:ring-[#6EE7B7]/20 text-xs font-mono text-[#F8FAFC] placeholder:text-slate-600 focus:outline-none transition-all min-h-[44px]"
                   placeholder="operator@domain.com"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-mono text-slate-400 uppercase tracking-wider mb-1.5">
-                Password / Master Key
+              <label className="block text-[11px] font-mono text-[#94A3B8] uppercase tracking-wider mb-1.5">
+                Password or Master Key
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#94A3B8]">
                   <Lock size={15} />
                 </div>
                 <input
@@ -116,7 +116,7 @@ function AdminLoginForm() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.08] focus:border-sky-500/50 text-xs font-mono text-white placeholder:text-slate-600 focus:outline-none transition-colors"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#07090F] border border-slate-400/[0.14] focus:border-[#6EE7B7] focus:ring-2 focus:ring-[#6EE7B7]/20 text-xs font-mono text-[#F8FAFC] placeholder:text-slate-600 focus:outline-none transition-all min-h-[44px]"
                   placeholder="••••••••••••"
                 />
               </div>
@@ -125,10 +125,10 @@ function AdminLoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-mono font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-lg shadow-sky-500/20 cursor-pointer min-h-[44px]"
+              className="w-full mt-2 py-3 px-4 rounded-xl bg-[#6EE7B7] hover:bg-[#34D399] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6EE7B7]/40 text-[#07090F] font-mono font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[44px] disabled:opacity-60"
             >
               {loading ? (
-                <Loader2 size={16} className="animate-spin text-slate-950" />
+                <Loader2 size={16} className="animate-spin text-[#07090F]" />
               ) : (
                 <>
                   <span>Authenticate Session</span>
@@ -138,8 +138,8 @@ function AdminLoginForm() {
             </button>
           </form>
 
-          <div className="mt-8 pt-6 border-t border-white/[0.06] text-center text-[10px] font-mono text-slate-400">
-            Protected with server-side authorization and cryptographic sessions.
+          <div className="mt-7 pt-5 border-t border-slate-400/[0.14] text-center text-[10px] font-mono text-[#94A3B8]">
+            Protected with HMAC-SHA256 sessions and strict Origin validation.
           </div>
         </div>
       </div>
@@ -151,7 +151,7 @@ export default function AdminLoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-[#06080f] text-xs font-mono text-slate-500">
+        <div className="min-h-screen flex items-center justify-center bg-[#07090F] text-xs font-mono text-[#94A3B8]">
           Loading authentication gate...
         </div>
       }

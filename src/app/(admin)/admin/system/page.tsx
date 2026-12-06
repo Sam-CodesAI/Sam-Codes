@@ -79,7 +79,7 @@ export default function AdminSystemPage() {
       showToast("Diagnostics ping complete: Core services online", "success");
     } else {
       showToast(
-        `Diagnostics ping warning: Database=${nextHealth.database}, AskSam=${nextHealth.askSam}`,
+        `Diagnostics warning: Database=${nextHealth.database}, AskSam=${nextHealth.askSam}`,
         "error"
       );
     }
@@ -123,32 +123,32 @@ export default function AdminSystemPage() {
 
   return (
     <AdminShell>
-      <div className="space-y-8 animate-in fade-in duration-300 pb-12">
+      <div className="space-y-8 pb-12">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/[0.08]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-400/[0.14]">
           <div>
-            <div className="flex items-center gap-2 mb-1.5 font-mono text-xs text-sky-400 uppercase tracking-widest">
+            <div className="flex items-center gap-2 mb-1.5 font-mono text-xs text-[#6EE7B7] uppercase tracking-wider">
               <Activity size={14} />
               <span>Diagnostic Control Plane</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold text-[#F8FAFC] tracking-tight">
               System Health &amp; Audit
             </h1>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1 font-mono">
-              Live database diagnostics, integration readiness, Supabase audit trail, and redacted SHA-256 backups.
+            <p className="text-xs sm:text-sm text-[#94A3B8] mt-1 font-mono">
+              Live database health, integration readiness, Supabase audit logs, and redacted SHA-256 backups.
             </p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 flex-wrap">
             <button
               type="button"
               onClick={handlePing}
               disabled={isPinging}
-              className="px-3.5 py-2 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-mono text-slate-300 flex items-center gap-2 cursor-pointer transition-all min-h-[44px]"
+              className="px-3.5 py-2 rounded-xl bg-[#0E1320] hover:bg-white/[0.06] border border-slate-400/[0.14] text-xs font-mono text-[#F8FAFC] flex items-center gap-2 cursor-pointer transition-all min-h-[42px]"
             >
               <RefreshCw
                 size={14}
-                className={isPinging ? "animate-spin text-sky-400" : "text-slate-400"}
+                className={isPinging ? "animate-spin text-[#6EE7B7]" : "text-[#94A3B8]"}
               />
               <span>Ping Health</span>
             </button>
@@ -156,178 +156,165 @@ export default function AdminSystemPage() {
             <button
               type="button"
               onClick={handleExportBackup}
-              className="px-4 py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 text-xs font-mono flex items-center gap-2 cursor-pointer transition-all min-h-[44px]"
+              className="px-4 py-2 rounded-xl bg-[#6EE7B7] hover:bg-[#34D399] text-[#07090F] font-semibold text-xs font-mono flex items-center gap-2 cursor-pointer transition-all min-h-[42px]"
             >
               <Download size={14} />
-              <span>Export Backup</span>
+              <span>Download Backup</span>
             </button>
           </div>
         </div>
 
-        {/* Health Status Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
-            <div className="flex items-center justify-between text-slate-400">
-              <Database size={15} className="text-sky-400" />
+        {/* Service Health Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="p-4 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <Database size={16} className="text-[#6EE7B7]" />
               <StatusBadge status={health?.database || "Checking..."} />
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-400">Database</div>
-              <div className="text-xs font-mono text-white font-bold">
+              <div className="text-[10px] font-mono uppercase text-[#94A3B8]">Database</div>
+              <div className="text-xs font-mono text-[#F8FAFC] font-semibold mt-0.5">
                 {health?.database || "Checking..."}
               </div>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
-            <div className="flex items-center justify-between text-slate-400">
-              <Lock size={15} className="text-purple-400" />
+          <div className="p-4 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <Lock size={16} className="text-[#38BDF8]" />
               <StatusBadge status={health?.auth || "Checking..."} />
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-400">Auth Session</div>
-              <div className="text-xs font-mono text-white font-bold">
+              <div className="text-[10px] font-mono uppercase text-[#94A3B8]">Auth Session</div>
+              <div className="text-xs font-mono text-[#F8FAFC] font-semibold mt-0.5">
                 {health?.auth || "Checking..."}
               </div>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
-            <div className="flex items-center justify-between text-slate-400">
-              <MessageSquare size={15} className="text-emerald-400" />
+          <div className="p-4 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <MessageSquare size={16} className="text-[#6EE7B7]" />
               <StatusBadge status={health?.askSam || "Checking..."} />
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-400">Ask Sam KB</div>
-              <div className="text-xs font-mono text-white font-bold">
+              <div className="text-[10px] font-mono uppercase text-[#94A3B8]">Ask Sam KB</div>
+              <div className="text-xs font-mono text-[#F8FAFC] font-semibold mt-0.5">
                 {health?.askSam || "Checking..."}
               </div>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
-            <div className="flex items-center justify-between text-slate-400">
-              <HardDrive size={15} className="text-amber-400" />
+          <div className="p-4 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <HardDrive size={16} className="text-[#F59E0B]" />
               <StatusBadge status={health?.analytics || "Checking..."} />
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-400">Telemetry</div>
-              <div className="text-xs font-mono text-white font-bold">
+              <div className="text-[10px] font-mono uppercase text-[#94A3B8]">Telemetry</div>
+              <div className="text-xs font-mono text-[#F8FAFC] font-semibold mt-0.5">
                 {health?.analytics || "Checking..."}
               </div>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
-            <div className="flex items-center justify-between text-slate-400">
-              <Bot size={15} className="text-sky-400" />
+          <div className="p-4 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <Bot size={16} className="text-[#6EE7B7]" />
               <StatusBadge status={health?.telegram || "Checking..."} />
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-400">Telegram Bot</div>
-              <div className="text-xs font-mono text-white font-bold">
+              <div className="text-[10px] font-mono uppercase text-[#94A3B8]">Telegram Bot</div>
+              <div className="text-xs font-mono text-[#F8FAFC] font-semibold mt-0.5">
                 {health?.telegram || "Checking..."}
               </div>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
-            <div className="flex items-center justify-between text-slate-400">
-              <Calendar size={15} className="text-purple-400" />
+          <div className="p-4 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <Calendar size={16} className="text-[#38BDF8]" />
               <StatusBadge status={health?.cal || "Checking..."} />
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-400">Cal.com v2</div>
-              <div className="text-xs font-mono text-white font-bold">
+              <div className="text-[10px] font-mono uppercase text-[#94A3B8]">Cal.com v2</div>
+              <div className="text-xs font-mono text-[#F8FAFC] font-semibold mt-0.5">
                 {health?.cal || "Checking..."}
               </div>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
-            <div className="flex items-center justify-between text-slate-400">
-              <Mail size={15} className="text-emerald-400" />
+          <div className="p-4 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <Mail size={16} className="text-[#6EE7B7]" />
               <StatusBadge status={health?.resend || "Checking..."} />
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-400">Resend Email</div>
-              <div className="text-xs font-mono text-white font-bold">
+              <div className="text-[10px] font-mono uppercase text-[#94A3B8]">Resend Email</div>
+              <div className="text-xs font-mono text-[#F8FAFC] font-semibold mt-0.5">
                 {health?.resend || "Checking..."}
               </div>
             </div>
           </div>
 
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-2">
-            <div className="flex items-center justify-between text-slate-400">
-              <Terminal size={15} className="text-cyan-400" />
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+          <div className="p-4 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] space-y-2.5">
+            <div className="flex items-center justify-between">
+              <Terminal size={16} className="text-[#38BDF8]" />
+              <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-[#6EE7B7]/10 text-[#6EE7B7] border border-[#6EE7B7]/25 tabular-nums">
                 v{health?.version || "2.0.0"}
               </span>
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-400">Console Runtime</div>
-              <div className="text-xs font-mono text-white font-bold">
+              <div className="text-[10px] font-mono uppercase text-[#94A3B8]">Runtime</div>
+              <div className="text-xs font-mono text-[#F8FAFC] font-semibold mt-0.5">
                 {health?.uptime || "Checking..."}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Environment Integrity Matrix (Boolean Only - Zero Key Previews) */}
-        <div className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-4">
-          <div className="flex items-center justify-between">
+        {/* Boolean Environment Key Integrity */}
+        <div className="p-5 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-mono">
-              <ShieldCheck size={16} className="text-emerald-400" />
-              <h2 className="text-sm font-bold text-white uppercase tracking-wider">
+              <ShieldCheck size={16} className="text-[#6EE7B7]" />
+              <h2 className="text-sm font-bold text-[#F8FAFC] uppercase tracking-wider">
                 Environment Key Integrity
               </h2>
             </div>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold">
-              Boolean Only · Zero Plaintext Leak
-            </span>
+            <StatusBadge status="Verified" />
           </div>
 
-          <p className="text-xs text-slate-400 font-mono">
-            Server environment presence verified cleanly. Key prefixes and plaintext tokens are never returned in API responses or database backups.
+          <p className="text-xs text-[#94A3B8] font-mono">
+            Boolean key presence check only. Plaintext prefixes and tokens are omitted from diagnostics and database backups.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-xs">
             {Object.entries(secrets).map(([key, sec]) => (
               <div
                 key={key}
-                className="p-3.5 rounded-xl bg-black/40 border border-white/[0.04] flex flex-col justify-between gap-2"
+                className="p-3.5 rounded-xl bg-[#07090F] border border-slate-400/[0.14] flex flex-col justify-between gap-2"
               >
-                <span className="text-[10px] text-slate-300 block truncate" title={key}>
+                <span className="text-[10px] text-[#F8FAFC] block truncate" title={key}>
                   {key}
                 </span>
-                <div className="flex items-center gap-1.5 pt-2 border-t border-white/[0.04]">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      sec.configured ? "bg-emerald-400" : "bg-rose-400 animate-pulse"
-                    }`}
-                  />
-                  <span
-                    className={`text-[10px] font-bold ${
-                      sec.configured ? "text-emerald-400" : "text-rose-400"
-                    }`}
-                  >
-                    {sec.configured ? "CONFIGURED" : "MISSING"}
-                  </span>
+                <div className="pt-2 border-t border-slate-400/[0.12]">
+                  <StatusBadge status={sec.configured ? "Configured" : "Not configured"} />
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Audit Log Stream */}
+        {/* Audit Log Table */}
         <div className="space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold text-white font-mono uppercase tracking-wider">
+              <h2 className="text-sm font-bold text-[#F8FAFC] font-mono uppercase tracking-wider tabular-nums">
                 Supabase Audit Logs ({filteredLogs.length})
               </h2>
-              <p className="text-[11px] font-mono text-slate-400">
-                Every authentication, backup, lead update, and knowledge mutation persisted to `audit_logs`
+              <p className="text-xs font-mono text-[#94A3B8]">
+                Authentication, backups, lead pipeline transitions, and knowledge updates
               </p>
             </div>
 
@@ -336,47 +323,49 @@ export default function AdminSystemPage() {
               placeholder="Filter audit logs..."
               value={searchLog}
               onChange={(e) => setSearchLog(e.target.value)}
-              className="px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs font-mono text-white placeholder:text-slate-400 focus:outline-none focus:border-sky-500/50 min-h-[44px]"
+              className="px-3.5 py-2 rounded-xl bg-[#0E1320] border border-slate-400/[0.14] text-xs font-mono text-[#F8FAFC] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#6EE7B7] focus:ring-2 focus:ring-[#6EE7B7]/20 min-h-[42px]"
             />
           </div>
 
-          <div className="rounded-2xl bg-white/[0.02] border border-white/[0.06] divide-y divide-white/[0.04] overflow-hidden">
+          <div className="rounded-xl bg-[#0E1320] border border-slate-400/[0.14] divide-y divide-slate-400/[0.12] overflow-hidden">
             {isLoading ? (
-              <div className="p-8 text-center text-xs font-mono text-slate-500">
+              <div className="p-8 text-center text-xs font-mono text-[#94A3B8]">
                 Loading audit trail...
               </div>
             ) : filteredLogs.length > 0 ? (
               filteredLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono hover:bg-white/[0.01] transition-colors"
+                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono hover:bg-white/[0.02] transition-colors"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2.5">
-                      <span className="px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 text-[10px] font-bold border border-sky-500/20">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <span className="px-2 py-0.5 rounded bg-[#6EE7B7]/10 text-[#6EE7B7] text-[10px] font-bold border border-[#6EE7B7]/25">
                         {log.action}
                       </span>
-                      <span className="text-white font-medium">{log.entityType}</span>
+                      <span className="text-[#F8FAFC] font-medium">{log.entityType}</span>
                       {log.entityId && (
-                        <span className="text-slate-500 text-[11px]">#{log.entityId}</span>
+                        <span className="text-[#94A3B8] text-[11px] tabular-nums">
+                          #{log.entityId}
+                        </span>
                       )}
                     </div>
                     {log.details && Object.keys(log.details).length > 0 && (
-                      <div className="text-[11px] text-slate-400 truncate max-w-xl font-mono">
+                      <div className="text-[11px] text-[#94A3B8] truncate max-w-xl">
                         {JSON.stringify(log.details)}
                       </div>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-3 text-slate-400 text-[11px] shrink-0">
+                  <div className="flex items-center gap-2.5 text-[#94A3B8] text-[11px] shrink-0 tabular-nums">
                     <span>{log.actorEmail}</span>
-                    <span>•</span>
+                    <span>·</span>
                     <span>{new Date(log.createdAt).toLocaleString()}</span>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="p-8 text-center text-xs font-mono text-slate-500">
+              <div className="p-8 text-center text-xs font-mono text-[#94A3B8]">
                 No audit logs found matching query.
               </div>
             )}
